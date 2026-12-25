@@ -11,7 +11,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 ## Pages
 | File | What it holds |
 |---|---|
-| `index.html` | Introduction over a faint mountain photo, project list, recent news, art and essay links |
+| `index.html` | Introduction over a faint mountain photo, project list, a strip of artwork |
 | `research.html` | One `<article class="proj">` per project, then publications and talks |
 | `cv.html` | Full CV, with `@media print` rules |
 | `blog.html`, `blog-not-all-classrooms.html` | Blog index and one essay |
@@ -37,7 +37,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 - **Phones:** check every change at 320, 390 and 844x390. On touch screens standalone links and sliders are 44px tall (`pointer:coarse` in `style.css`). Keep "Lee–Wick" and "q-state" joined with a word joiner (U+2060).
 - **CSS or JS:** raise the `?v=` number in all six pages so browsers fetch the new file.
 - **New project:** add an `<article class="proj" id="...">` in `research.html`, a row in `index.html`, and an entry in `cv.html`. Use `<span class="now">` for ongoing work.
-- **New paper:** `research.html` (Publications), `cv.html` (Publications), and news on `index.html`.
+- **New paper:** `research.html` (Publications) and `cv.html` (Publications).
 - **New artwork:** `cwebp -q 80 -resize 1000 0 assets/artN.jpg -o assets/img/artN.webp`, then add a `<figure>` with title and medium. Titles come from Yash; do not invent them.
 - Update the "Updated ..." line in `cv.html` whenever the CV changes.
 
@@ -67,9 +67,9 @@ To swap one in, change the `url()` in `style.css`.
 - No captions under research figures. No dashes in the essay. The essay is his own writing: do not reword it.
 - Higher-derivative project: stress the nonperturbative approach, say "we", say "Monte Carlo simulations" (not HMC), and describe Lee-Wick theories as the longer-term goal. Make no "first" claim: earlier lattice work exists (Jansen, Kuti and Liu 1993, hep-lat/9305003).
 - The menu says "Curriculum vitae", not "CV"; no CV link among the home page buttons.
-- Short personal statements use `class="aside"` (serif italic): page introductions, the two home teasers, the contact line.
+- Short personal statements use `class="aside"` (serif italic): page introductions.
 - Say "article", not "essay".
-- No jump links under the Research heading. Keep the contact line general.
+- No jump links under the Research heading. The footer says only "Get in touch" above the links, and the home page has no "Recent news" or "I also paint / And write" section (Yash's choice).
 - No advisor on the home page. Logos sit beside link names, not instead of them.
 
 ## Hosting
