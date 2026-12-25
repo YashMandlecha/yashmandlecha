@@ -14,7 +14,8 @@
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <script>{const h=new Date().getHours();if(h<6||h>=18)document.documentElement.dataset.theme="midnight"}</script>
-<link rel="stylesheet" href="assets/style.css?v=40">
+<script>{const m=document.createElement("meta");m.name="theme-color";m.content=document.documentElement.dataset.theme?"#0f1a2b":"#eaf1f5";document.head.append(m)}</script>
+<link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,8 +45,8 @@
 <section id="experience"><h2>Projects</h2><div>
 <div class="e"><h3>Precision determination of <span class="m">α<sub>s</sub></span> and heavy-quark masses from lattice QCD moments</h3><span class="when">Jan 2026 to present</span><ul><li>Developed a Python pipeline that extracts pseudoscalar correlators from large SQLite databases and builds free-field-normalized reduced moments across ensembles and heavy-quark masses.</li><li>Implemented correlated Bayesian joint fits to perturbative QCD, with lattice-spacing corrections, sea-quark mass mistuning and gluon-condensate contributions.</li><li>Investigating fixed-order and renormalon-subtracted expansions, using autocorrelation diagnostics and joint covariance propagation.</li></ul><p class=uses>Skills: Python, SQL, HPC, Bayesian fitting</p></div>
 <div class="e"><h3>Determination of <span class="m">α<sub>s</sub></span> from gradient flow in lattice QCD</h3><span class="when">Dec 2024 to present</span><ul><li>Developed a Python framework that extracts scale-dependent interactions from lattice QCD simulations and connects them to the strong coupling.</li><li>Implemented statistical methods for autocorrelated and correlated measurements, and assessed sensitivity to modelling assumptions.</li><li>Designed Bayesian model averaging and parallel HPC workflows to compare competing models on large datasets.</li></ul><p class=uses>Skills: Python, HPC, Bayesian model averaging, time-series statistics</p></div>
-<div class="e"><h3>Nonperturbative study of higher-derivative and Lee–Wick theories</h3><span class="when">May 2023 to present</span><ul><li>Studying interacting higher-derivative scalar φ⁴ theory at finite coupling, beyond perturbation theory, motivated by questions of stability, unitarity and causality in Lee–Wick theories.</li><li>Ran lattice Monte Carlo simulations, and computed interacting spectra and propagators with Hamiltonian methods.</li><li>Developed parallel C++ and Python tools for ensemble generation, sparse diagonalization and direct-resolvent calculations.</li><li>Measured two- and four-point functions, validated against free-theory benchmarks and two-loop calculations.</li></ul><p class=uses>Skills: Monte Carlo simulations, Hamiltonian methods, C++, Python, Mathematica, HPC</p></div>
-<div class="e"><h3>Machine learning for phase transitions</h3><span class="when">Jan to Aug 2024</span><ul><li>Identified regime changes with convolutional neural networks in a model-agnostic setting.</li><li>Improved predictions with histogram reweighting and generalized them with transfer learning.</li></ul><p class=uses>Skills: Keras, TensorFlow, convolutional networks, mathematical modelling</p></div>
+<div class="e"><h3>Nonperturbative study of higher-derivative and Lee–⁠Wick theories</h3><span class="when">May 2023 to present</span><ul><li>Studying interacting higher-derivative scalar φ⁴ theory at finite coupling, beyond perturbation theory, motivated by questions of stability, unitarity and causality in Lee–⁠Wick theories.</li><li>Ran lattice Monte Carlo simulations, and computed interacting spectra and propagators with Hamiltonian methods.</li><li>Developed parallel C++ and Python tools for ensemble generation, sparse diagonalization and direct-resolvent calculations.</li><li>Measured two- and four-point functions, validated against free-theory benchmarks and two-loop calculations.</li></ul><p class=uses>Skills: Monte Carlo simulations, Hamiltonian methods, C++, Python, Mathematica, HPC</p></div>
+<div class="e"><h3>Machine learning for phase transitions</h3><span class="when">Jan to Aug 2024</span><ul><li>Identified regime changes with convolutional neural networks in a model-agnostic setting.</li><li>Improved predictions with histogram reweighting and generalized them to Potts, q-⁠state clock and φ⁴ models with transfer learning.</li></ul><p class=uses>Skills: Keras, TensorFlow, convolutional networks, mathematical modelling</p></div>
 <div class="e"><h3>Casimir effect for lattice fermions</h3><span class="when">Aug 2021 to Dec 2022</span><p class=soft>Master’s thesis, with Prof. Rajiv Gavai</p><ul><li>Validated several lattice formulations against exact continuum benchmarks.</li><li>Modelled MIT bag boundary conditions and resolved apparent universality violations through targeted regularization.</li></ul><p class=uses>Skills: Lattice fermions, numerical analysis</p></div>
 <div class="e"><h3>Neural networks for differential equations</h3><span class="when">May to Aug 2019</span><ul><li>Applied physics-informed neural networks to the Burgers and Schrödinger equations.</li></ul><p class=uses>Skills: Physics-informed neural networks</p></div>
 </div></section>
@@ -85,6 +86,6 @@
   </ul>
   <small>© 2026 Yash Mandlecha.</small>
 </div></footer>
-<script src="assets/analytics.js?v=40"></script>
+<script src="assets/analytics.js?v=47"></script>
 </body>
 </html>

@@ -57,7 +57,7 @@
     });
     line(g, range(80).map(u => [X(u * .985), rt(u * .985)]), C.coral, 3.2, true);
     dot(g, x0, y0, 6, C.coral);
-    label(g, 'Fixed point', x0 - 10, y0 - 13, C.text, 'right');
+    { const s = 'Fixed point', fits = g.measureText(s).width < x0 - 12; label(g, s, fits ? x0 - 10 : 2, fits ? y0 - 13 : h * .06, C.text, fits ? 'right' : 'left'); }
     label(g, 'Renormalized trajectory', w - 14, rt(1) - 16, C.coral, 'right');
     label(g, 'Different starting simulations', X(.02), h * .94, C.sky);
   });
@@ -146,35 +146,78 @@
     control('hd-m', again3, v => { M = v; G = green(v); $('hd-out').textContent = 'M = ' + v.toFixed(1) + ' m'; });
   }
 
-  /* 4. A live Ising model (Wolff clusters plus Metropolis) beside Onsager's exact curve. */
-  if ($('fig-ising')) {
-    const L = 192, n2 = L * L, s = new Int8Array(n2).fill(1), tc = 2 / Math.log(1 + Math.SQRT2);
-    const tileC = document.createElement('canvas'); tileC.width = tileC.height = L;
-    const tg = tileC.getContext('2d'), img = tg.createImageData(L, L), px = new Uint32Array(img.data.buffer), stack = new Int32Array(n2);
-    let T = 2.27, mag = 1;
-    const nb = i => { const x = i % L, r = i - x; return [r + (x + 1) % L, r + (x + L - 1) % L, (i + L) % n2, (i + n2 - L) % n2]; };
-    const wolff = () => { const add = 1 - Math.exp(-2 / T), i0 = Math.floor(Math.random() * n2), v = s[i0]; let k = 0, size = 1; s[i0] = -v; stack[k++] = i0;
-      while (k) for (const j of nb(stack[--k])) if (s[j] === v && Math.random() < add) { s[j] = -v; stack[k++] = j; size++; } return size; };
-    const metro = c => { const p = [1, 1, 1, Math.exp(-4 / T), Math.exp(-8 / T)]; while (c--) { const i = Math.floor(Math.random() * n2), [a, b, d, e] = nb(i), q = s[i] * (s[a] + s[b] + s[d] + s[e]) / 2; if (Math.random() < p[q + 2]) s[i] = -s[i]; } };
-    const settle = ms => { const stop = performance.now() + ms; while (performance.now() < stop) { for (let k = 0; k < 4; k++) wolff(); metro(3000); } };
-    for (let i = 0; i < n2; i++) s[i] = Math.random() < .5 ? 1 : -1;
-    settle(140);
-    let busy = 0;
-    const again4 = figure('fig-ising', .6, (g, w, h, t) => {
-      if (busy > 0) { settle(9); busy--; } else metro(9000);
-      let sum = 0; for (let i = 0; i < n2; i++) sum += s[i];
-      const major = sum >= 0 ? 1 : -1; mag += (Math.abs(sum) / n2 - mag) * .15;
-      for (let i = 0; i < n2; i++) px[i] = s[i] === major ? 0xffb9552f : 0xff4e6cf4;   // 0xAABBGGRR
-      tg.putImageData(img, 0, 0);
-      const side = h - 24; g.imageSmoothingEnabled = true; g.drawImage(tileC, 12, 12, side, side);
-      const x0 = side + 38, x1 = w - 14, y0 = h - 40, y1 = 40, X = v => x0 + (v - 1.4) / 2 * (x1 - x0), Y = v => y0 - v * (y0 - y1);
-      line(g, [[x0, y1 - 8], [x0, y0], [x1, y0]], C.dim, 1);
-      g.setLineDash([3, 5]); line(g, [[X(tc), y1], [X(tc), y0]], C.dim, 1); g.setLineDash([]);
-      line(g, range(200).map(q => { const v = 1.4 + q * 2; return [X(v), Y(v < tc ? (1 - Math.sinh(2 / v) ** -4) ** .125 : 0)]; }), C.cream, 2.2);
-      dot(g, X(T), Y(mag), 9, 'rgba(244,108,78,.3)'); dot(g, X(T), Y(mag), 5, C.coral);
-      label(g, 'order', x0, y1 - 16, C.dim); label(g, 'temperature', x1, y0 + 24, C.dim, 'right');
+  /* 4. Four models crossing their transitions together: Ising, 3-state Potts, 6-state clock, phi^4.
+        Each tile is a live simulation at temperature t, in units of that model's own transition:
+        exact for Ising and Potts, the upper (Kosterlitz-Thouless) one, 0.90, for the clock model, and
+        exp(-S/t) for phi^4, with S = sum (d phi)^2/2 + mu2 phi^2/2 + phi^4/4 critical at mu2 = -1.2725.
+        `curves` holds the order measured with this same code at t = 0.5, 0.55, ... 1.6. */
+  if ($('fig-models')) {
+    const L = 96, V = L * L, mu2 = -1.2725, sixth = Math.PI / 3;
+    const near = new Int32Array(4 * V);
+    for (let i = 0; i < V; i++) { const x = i % L, r = i - x; near.set([r + (x + 1) % L, r + (x + L - 1) % L, (i + L) % V, (i + V - L) % V], 4 * i); }
+    const six = [0, 1, 2, 3, 4, 5], cos6 = six.map(k => Math.cos(k * sixth));
+    const lattice = kind => {
+      const s = kind === 'phi4' ? new Float32Array(V) : new Int8Array(V), stack = new Int32Array(V), seen = new Uint8Array(V);
+      const pick = n => Math.floor(Math.random() * n), Tc = {ising: 2 / Math.log(1 + Math.SQRT2), potts: 1 / Math.log(1 + Math.sqrt(3)), clock: .9, phi4: 1}[kind];
+      for (let i = 0; i < V; i++) s[i] = kind === 'ising' ? 2 * pick(2) - 1 : kind === 'potts' ? pick(3) : kind === 'clock' ? pick(6) : Math.random() - .5;
+      // One Wolff cluster. flip(v) is a symmetry of the model; join(a, b) is the bond probability.
+      const cluster = T => {
+        let flip, join; const r = pick(6), c = 1 + pick(2);
+        if (kind === 'ising') { const p = 1 - Math.exp(-2 / T); flip = v => -v; join = (a, b) => a === b ? p : 0; }
+        else if (kind === 'potts') { const p = 1 - Math.exp(-1 / T); flip = v => (v + c) % 3; join = (a, b) => a === b ? p : 0; }
+        else if (kind === 'phi4') { flip = v => -v; join = (a, b) => 1 - Math.exp(-2 * a * b / T); }
+        else { const e = six.map(k => Math.sin((k - r / 2) * sixth)), p = e.map(a => e.map(b => 1 - Math.exp(-2 * a * b / T))); flip = v => (r - v + 6) % 6; join = (a, b) => p[a][b]; }
+        let n = 0, size = 0; const i0 = pick(V); seen.fill(0); seen[i0] = 1; stack[n++] = i0;
+        while (n) { const i = stack[--n], v = s[i]; s[i] = flip(v); size++;
+          for (let k = 0; k < 4; k++) { const j = near[4 * i + k]; if (!seen[j] && Math.random() < join(v, s[j])) { seen[j] = 1; stack[n++] = j; } } }
+        return size; };
+      const sweep = (T, moves) => { while (moves--) { const i = pick(V), a = s[i], q = 4 * i; let b, d = 0;
+        if (kind === 'phi4') { b = a + 2.4 * (Math.random() - .5); const h = s[near[q]] + s[near[q + 1]] + s[near[q + 2]] + s[near[q + 3]], u = v => (2 + mu2 / 2) * v * v + v ** 4 / 4 - v * h; d = u(b) - u(a); }
+        else { b = kind === 'ising' ? -a : kind === 'potts' ? (a + 1 + pick(2)) % 3 : (a + (pick(2) ? 1 : 5)) % 6;
+          for (let k = 0; k < 4; k++) { const c = s[near[q + k]]; d += kind === 'ising' ? 2 * a * c : kind === 'potts' ? (a === c) - (b === c) : cos6[(a - c + 6) % 6] - cos6[(b - c + 6) % 6]; } }
+        if (d <= 0 || Math.random() < Math.exp(-d / T)) s[i] = b; } };
+      const order = () => {                            // [order between 0 and 1, the direction it points in]
+        if (kind === 'potts') { const n = [0, 0, 0]; s.forEach(v => n[v]++); const m = Math.max(...n); return [(3 * m / V - 1) / 2, n.indexOf(m)]; }
+        if (kind === 'clock') { let x = 0, y = 0; s.forEach(v => { x += cos6[v]; y += Math.sin(v * sixth); }); return [Math.hypot(x, y) / V, (Math.round(Math.atan2(y, x) / sixth) + 6) % 6]; }
+        let a = 0, b = 0; s.forEach(v => { a += v; b += v * v; }); return [Math.abs(a) / Math.sqrt(b * V), a < 0 ? -1 : 1]; };
+      return {kind, s, order, sweep: (t, n) => sweep(t * Tc, n), cluster: t => cluster(t * Tc)};
+    };
+    const curves = {
+      ising: [.998, .996, .993, .988, .981, .97, .954, .932, .895, .829, .558, .119, .069, .05, .04, .033, .03, .027, .024, .024, .02, .021, .019],
+      potts: [.999, .998, .996, .992, .987, .979, .967, .948, .919, .862, .569, .066, .04, .03, .027, .021, .022, .019, .018, .017, .017, .017, .014],
+      clock: [.98, .966, .943, .907, .845, .762, .73, .698, .655, .63, .584, .522, .401, .215, .131, .095, .075, .06, .049, .042, .037, .035, .034],
+      phi4: [.949, .941, .931, .921, .907, .893, .875, .846, .812, .75, .601, .172, .104, .076, .057, .054, .047, .037, .037, .039, .034, .03, .031]};
+    const hex = c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; }, rgb = ([r, g, b]) => 0xff000000 | b << 16 | g << 8 | r;
+    const mix = (a, b, q) => a.map((v, i) => Math.round(v + (b[i] - v) * q));
+    const blue = hex('#2f55b9'), coral = hex('#f46c4e'), cream = hex('#faecce');
+    const wheel = ['#2f55b9', '#58b4e0', '#9fd8c8', '#faecce', '#f4a06a', '#d8483c'].map(c => rgb(hex(c)));
+    const three = [rgb(blue), rgb(coral), rgb(cream)], two = [rgb(coral), 0, rgb(blue)];
+    const ramp = range(200).map(q => rgb(q < .5 ? mix(coral, cream, 2 * q) : mix(cream, blue, 2 * q - 1)));
+    const models = [['ising', 'Ising', C.sky], ['potts', 'Potts', C.coral], ['clock', 'Clock', C.cream], ['phi4', 'φ⁴', C.blue]].map(([kind, name, color]) => {
+      const c = document.createElement('canvas'); c.width = c.height = L; const g = c.getContext('2d'), img = g.createImageData(L, L);
+      return {...lattice(kind), name, color, c, g, img, px: new Uint32Array(img.data.buffer), m: 0}; });
+    let T = 1, busy = 0;
+    // Clusters settle a new temperature quickly; single-site moves then keep the pictures calm.
+    const settle = ms => models.forEach(l => { const stop = performance.now() + ms / 4; do { l.cluster(T); l.sweep(T, V / 4); } while (performance.now() < stop); });
+    settle(200);
+    const paintTile = l => { const [m, to] = l.order(), s = l.s, px = l.px; l.m += (m - l.m) * (busy ? .4 : .12);   // colours follow the ordered direction
+      for (let i = 0; i < V; i++) px[i] = l.kind === 'ising' ? two[s[i] * to + 1] : l.kind === 'potts' ? three[(s[i] - to + 3) % 3] : l.kind === 'clock' ? wheel[(s[i] - to + 6) % 6] : ramp[Math.max(0, Math.min(200, Math.round(100 + 82 * s[i] * to)))];
+      l.g.putImageData(l.img, 0, 0); };
+    models.forEach(l => { l.m = l.order()[0]; });
+    const again4 = figure('fig-models', .84, (g, w, h) => {
+      if (busy > 0) { settle(10); busy--; } else models.forEach(l => l.sweep(T, 2500));
+      const gap = w * .025, side = (w - 3 * gap) / 4, y0 = h - 34, y1 = side + 62, x0 = 14, x1 = w - 14, X = t => x0 + (t - .5) / 1.1 * (x1 - x0), Y = v => y0 - v * (y0 - y1);
+      models.forEach((l, k) => { paintTile(l); const x = k * (side + gap);
+        g.imageSmoothingEnabled = l.kind === 'phi4'; g.drawImage(l.c, x, 26, side, side); label(g, l.name, x + side / 2, 16, l.color, 'center'); });
+      line(g, [[x0, y0], [x1, y0]], C.dim, 1);
+      g.setLineDash([3, 5]); line(g, [[X(1), y1 - 6], [X(1), y0]], C.dim, 1); g.setLineDash([]);
+      models.forEach(l => { const c = curves[l.kind]; line(g, range(132).map(q => {   // monotone cubic, so no false bumps
+        const i = Math.min(21, Math.floor(q * 22)), f = q * 22 - i, D = k => (c[k + 1] ?? c[22]) - (c[k] ?? c[0]), tan = k => { const a = D(k - 1), b = D(k); return a * b > 0 ? 2 * a * b / (a + b) : 0; };
+        return [X(.5 + 1.1 * q), Y(c[i] + f * f * (3 - 2 * f) * D(i) + f * (1 - f) * ((1 - f) * tan(i) - f * tan(i + 1)))]; }), l.color, 2); });
+      models.forEach(l => { g.globalAlpha = .28; dot(g, X(T), Y(l.m), 9, l.color); g.globalAlpha = 1; dot(g, X(T), Y(l.m), 4.5, l.color); });
+      label(g, 'order', x0, y0 - 10, C.dim); label(g, 'temperature', x1, y0 + 24, C.dim, 'right'); label(g, 'transition', X(1), y0 + 24, C.text, 'center');
     });
-    control('ising-t', again4, v => { T = v; busy = still ? 1 : 30; if (still) settle(80); $('ising-out').textContent = 'T = ' + v.toFixed(2); });
+    control('models-t', again4, v => { T = v; busy = still ? 1 : 40; if (still) settle(160); $('models-out').innerHTML = 'T = ' + v.toFixed(2) + ' T<sub>c</sub>'; });
   }
 
   /* 5. Casimir: massless fermions in one dimension with bag walls.

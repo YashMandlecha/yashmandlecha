@@ -14,7 +14,8 @@
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <script>{const h=new Date().getHours();if(h<6||h>=18)document.documentElement.dataset.theme="midnight"}</script>
-<link rel="stylesheet" href="assets/style.css?v=40">
+<script>{const m=document.createElement("meta");m.name="theme-color";m.content=document.documentElement.dataset.theme?"#0f1a2b":"#eaf1f5";document.head.append(m)}</script>
+<link rel="stylesheet" href="assets/style.css?v=47">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,11 +55,11 @@
 <article class="proj" id="higher-derivative">
   <div>
     <p class="when"><span class="now">Ongoing</span>, since May 2023</p>
-    <h3>Higher-derivative and Lee–Wick theories</h3>
-    <p>Adding higher derivatives to a quantum field theory tames its behaviour at short distances, but it also introduces ghosts: states of negative norm that put unitarity and causality in question. Lee–Wick theories and some approaches to quantum gravity share this structure, and it is most often studied by expanding in a weak coupling.</p>
+    <h3>Higher-derivative and Lee–⁠Wick theories</h3>
+    <p>Adding higher derivatives to a quantum field theory tames its behaviour at short distances, but it also introduces ghosts: states of negative norm that put unitarity and causality in question. Lee–⁠Wick theories and some approaches to quantum gravity share this structure, and it is most often studied by expanding in a weak coupling.</p>
     <p>We take a nonperturbative approach. Working with interacting scalar φ⁴ theory, we compute at finite coupling, without relying on that expansion, in two independent ways:</p>
     <ul><li>Hamiltonian methods, which give the interacting spectrum and propagators directly from large, sparse matrices.</li><li>Lattice Monte Carlo simulations, which give correlation functions from the path integral.</li></ul>
-    <p style="margin-top:14px">Comparing the two tests each method against the other, and perturbation theory becomes a check at weak coupling instead of the starting point. The longer-term goal is a nonperturbative understanding of Lee–Wick theories.</p>
+    <p style="margin-top:14px">Comparing the two tests each method against the other, and perturbation theory becomes a check at weak coupling instead of the starting point. The longer-term goal is a nonperturbative understanding of Lee–⁠Wick theories.</p>
     <p class="uses">Monte Carlo simulations, Hamiltonian methods, C++, Python, Mathematica, HPC</p>
 
   </div>
@@ -68,12 +69,12 @@
   <div>
     <p class="when">January to August 2024</p>
     <h3>Machine learning for phase transitions</h3>
-    <p>Can a neural network find a phase transition from pictures of the system alone, without the underlying equations? I trained convolutional networks to do this, then used transfer learning to see how well they carry over to related systems.</p>
+    <p>Can a neural network find a phase transition from pictures of the system alone, without the underlying equations? I trained convolutional networks to do this, then used transfer learning to generalize them across different kinds of order: Potts models, q-⁠state clock models and scalar φ⁴ theory.</p>
     <p>Histogram reweighting, a standard Monte Carlo technique, sharpened the predictions.</p>
     <p class="uses">TensorFlow, Keras, convolutional networks, transfer learning</p>
 
   </div>
-  <figure class="viz"><canvas id="fig-ising" role="img" aria-label="A live Ising model beside its exact order curve, with a marker at the current temperature"></canvas><div class="control"><label for="ising-t">Temperature</label><input id="ising-t" type="range" min="1.5" max="3.3" step="0.01" value="2.27"><output id="ising-out" for="ising-t"></output></div></figure>
+  <figure class="viz"><canvas id="fig-models" role="img" aria-label="Live simulations of the Ising, three-state Potts, six-state clock and phi-four models side by side, above curves showing how the order in each falls with temperature"></canvas><div class="control"><label for="models-t">Temperature</label><input id="models-t" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="models-out" for="models-t"></output></div></figure>
 </article>
 <article class="proj" id="casimir">
   <div>
@@ -90,7 +91,7 @@
 <section class="proj" style="display:block" id="publications">
   <h2 style="margin-bottom:24px">Publications</h2>
   <ul class="pubs">
-    <li><span class="when">2026</span><div><strong>Towards determination of the strong coupling <span class="m">α<sub>s</sub></span>(<span class="m">m<sub>Z</sub></span>) from four-flavor lattice QCD using the continuous β-function method</strong>Y. Mandlecha, A. Bazavov, A. Chauhan, M. Dai, C. DeTar, A. El-Khadra, S. Gottlieb, A. Hasenfratz, L. Hostetler, A. S. Kronfeld, E. T. Neil, C. T. Peterson and J. Simone, for the Fermilab Lattice and MILC collaborations. PoS(LATTICE2025)207.<p class="refs"><a href="https://arxiv.org/abs/2603.21059">arXiv:2603.21059</a><a href="https://doi.org/10.22323/1.518.0207">DOI</a></p></div></li>
+    <li><span class="when">2026</span><div><strong>Towards determination of the strong coupling <span class="m">α<sub>s</sub></span>(<span class="m">m<sub>Z</sub></span>) from four-flavor lattice QCD using the continuous β-function method</strong>Y. Mandlecha, A. Bazavov, A. Chauhan, M. Dai, C. DeTar, A. El-⁠Khadra, S. Gottlieb, A. Hasenfratz, L. Hostetler, A. S. Kronfeld, E. T. Neil, C. T. Peterson and J. Simone, for the Fermilab Lattice and MILC collaborations. PoS(LATTICE2025)207.<p class="refs"><a href="https://arxiv.org/abs/2603.21059">arXiv:2603.21059</a><a href="https://doi.org/10.22323/1.518.0207">DOI</a></p></div></li>
     <li><span class="when">2024</span><div><strong>Is the lattice fermionic Casimir effect universal?</strong>Y. V. Mandlecha and R. V. Gavai. Springer Proceedings in Physics 304, 322–325.<p class="refs"><a href="https://doi.org/10.1007/978-981-97-0289-3_70">DOI</a></p></div></li>
     <li><span class="when">2022</span><div><strong>Lattice fermionic Casimir effect in a slab bag and universality</strong>Y. V. Mandlecha and R. V. Gavai. Physics Letters B 835, 137558.<p class="refs"><a href="https://arxiv.org/abs/2207.00889">arXiv:2207.00889</a><a href="https://doi.org/10.1016/j.physletb.2022.137558">DOI</a></p></div></li>
     <li><span class="when">Thesis</span><div><strong>The Casimir effect for lattice fermions</strong>Y. V. Mandlecha. BS–MS thesis, IISER Bhopal, 2022. Posted to arXiv in 2026.<p class="refs"><a href="https://arxiv.org/abs/2603.28789">arXiv:2603.28789</a></p></div></li>
@@ -117,8 +118,8 @@
   </ul>
   <small>© 2026 Yash Mandlecha.</small>
 </div></footer>
-<script src="assets/analytics.js?v=40"></script>
-<script src="assets/flow.js?v=40"></script>
-<script src="assets/figures.js?v=40"></script>
+<script src="assets/analytics.js?v=47"></script>
+<script src="assets/flow.js?v=47"></script>
+<script src="assets/figures.js?v=47"></script>
 </body>
 </html>

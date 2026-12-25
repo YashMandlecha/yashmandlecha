@@ -23,7 +23,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 |---|---|
 | `assets/style.css` | All styles. Two themes: glacier by day, midnight from 18:00 to 06:00 visitor time, set by the small script in each `<head>` |
 | `assets/flow.js` | Research page, first figure: XY-model gradient flow, precomputed then scrubbed by the slider |
-| `assets/figures.js` | The other five research figures: RG flow, moments, higher-derivative propagator (free theory), Ising, Casimir. Transparent, coloured by theme. Textbook formulas or toy simulations, never research data |
+| `assets/figures.js` | The other five research figures: RG flow, moments, higher-derivative propagator (free theory), four phase transitions (Ising, Potts, clock, phi^4), Casimir. Transparent, coloured by theme. Textbook formulas or toy simulations, never research data |
 | `assets/blog.js` | Claps, comments, subscribe (see Known gaps) |
 | `assets/analytics.js` | Google Analytics (`G-NRBYRV9L8V`, Yash's property), public host name only, no cookies in the EEA, UK or Switzerland. |
 | `assets/greeting.js` | Time-of-day greeting on the home page |
@@ -34,6 +34,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 
 ## Common edits
 - **Header, footer or `<head>`:** repeated in all six live pages. Change every one.
+- **Phones:** check every change at 320, 390 and 844x390. On touch screens standalone links and sliders are 44px tall (`pointer:coarse` in `style.css`). Keep "Lee–Wick" and "q-state" joined with a word joiner (U+2060).
 - **CSS or JS:** raise the `?v=` number in all six pages so browsers fetch the new file.
 - **New project:** add an `<article class="proj" id="...">` in `research.html`, a row in `index.html`, and an entry in `cv.html`. Use `<span class="now">` for ongoing work.
 - **New paper:** `research.html` (Publications), `cv.html` (Publications), and news on `index.html`.
@@ -78,6 +79,7 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 - Subscribe opens an email draft to Yash; there is no mailing list.
 - `art15` has no title. The date of the TUM school is unknown.
 - The blog shows one essay for now, by Yash's choice.
+- Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). The order curves in `figures.js` were measured with the same code on a 96x96 lattice. Remake `thumb-machine-learning.webp` after changing it.
 - Higher-derivative figure: the free two-dimensional propagator, particle minus ghost, against the ordinary theory. `green()` was checked against direct Fourier integration. After changing the figure, remake `thumb-higher-derivative*.webp`.
 
 ## Log

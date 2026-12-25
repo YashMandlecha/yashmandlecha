@@ -136,6 +136,7 @@ figure+figure{margin-top:26px}
 .cv .e+.e{margin-top:30px}
 .cv .e h3{font:600 1.1rem/1.35 var(--sans)}
 .cv .e .when{text-align:right;white-space:nowrap}
+.cv .e>p.soft{font:italic 500 1.22rem/1.35 var(--serif);font-variant-numeric:lining-nums}
 .cv .e>:nth-child(n+3){grid-column:1/-1}
 .cv ul{padding-left:1.15em;margin-top:8px}
 .cv li+li{margin-top:.35em}
@@ -221,6 +222,17 @@ input[type=email],input:not([type]),textarea{width:100%;min-height:46px;padding:
   .cv{overflow-wrap:anywhere}
   .subscribe-row{flex-direction:column}
 }
+@media(max-width:620px){.proj .pubs li{grid-template-columns:minmax(0,1fr)}}
+/* Touch screens: links that stand alone and sliders are at least 44px tall. */
+@media(pointer:coarse){
+  .top .wrap>a,.links a,.jump a,.refs a,.foot ul a,.head a,.two a,.article-back,.pubs li div>a,.cv li>a{display:inline-flex;align-items:center;min-height:44px}
+  .links,.foot ul,.refs{row-gap:2px}
+  .control output{flex:none}
+  .jump{row-gap:0}
+  .refs{margin-top:6px}
+  .control input{height:44px;touch-action:pan-y}
+}
+@media(max-width:620px) and (pointer:coarse){html{scroll-padding-top:110px}.top .wrap{padding-top:2px}}
 @media(max-width:420px){.gallery{columns:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{
