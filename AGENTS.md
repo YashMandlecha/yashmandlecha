@@ -55,6 +55,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 | `bg-mountains`, `portrait` | Yash's own photo |
 | `art*` | Yash's own artwork |
 | `bg-chalk`, `bg-tower`, `bg-tracks`, `bg-starry` | Made from the images on the earlier site. Source not recorded: ask Yash before reusing them elsewhere |
+| `icon.svg`, `icon.png`, header mark | Atom from Lucide, ISC License (`LICENSE-lucide.txt`, keep it). `icon.png` is a 180px copy for phones |
 | `alt-tower` | Rights-clear spare: Wikimedia Commons `Beaumont_Tower_10_2007_BR.jpg` by Subterranean, public domain |
 | `alt-equations`, `alt-tracks` | Rights-clear spares generated for this site. Transparent masks: use them the way `.chalk` does |
 | `alt-aurora` | Rights-clear spare: Yash's own painting |
