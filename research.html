@@ -1,4 +1,124 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research — Yash Mandlecha</title><meta name="description" content="Research in lattice QCD, quantum field theory, numerical methods, high-performance computing and machine learning by Yash Mandlecha."><link rel="stylesheet" href="assets/style.css?v=10"></head><body><div data-header></div><main><header class="page-hero page-hero--research"><div class="wrap"><h1>Research</h1><p>I develop numerical frameworks for quantum field theories and complex systems—connecting rigorous physics with scalable, uncertainty-aware computation.</p></div></header><section class="section"><div class="wrap content-grid"><aside class="side-nav"><span class="eyebrow">On this page</span><a href="#projects">Projects</a><a href="#publications">Publications</a><a href="#interests">Interests</a></aside><div>
-<section class="cv-section" id="projects"><h2>Selected projects</h2><div class="research-list"><article class="research-card reveal" id="gradient-flow"><div class="time">2024—Now<br>MSU</div><div><h3>Strong coupling from gradient flow in lattice QCD</h3><p>I develop high-precision multiscale methods for parameter estimation in large stochastic field models. Treating gradient flow as explicit renormalization-group evolution enables continuous β-function frameworks and robust extrapolations with controlled uncertainty.</p><div class="tags"><span class="tag">Python</span><span class="tag">HPC</span><span class="tag">Statistical inference</span></div></div></article><article class="research-card reveal" id="higher-derivative"><div class="time">2023—Now<br>MSU</div><div><h3>Higher-derivative field theories</h3><p>I build scalable simulation and analysis code for non-perturbative lattice formulations, validate it against analytic benchmarks, and generate large ensembles for propagator measurements across parameter space.</p><div class="tags"><span class="tag">C++</span><span class="tag">Mathematica</span><span class="tag">Parallel computing</span></div></div></article><article class="research-card reveal" id="machine-learning"><div class="time">2024<br>MSU</div><div><h3>Machine learning for phase transitions</h3><p>Convolutional networks identify regime changes without direct access to governing equations. Histogram reweighting improves prediction and transfer learning tests generalization across related interacting systems.</p><div class="tags"><span class="tag">TensorFlow</span><span class="tag">Keras</span><span class="tag">CNNs</span></div></div></article><article class="research-card reveal"><div class="time">2021—2022<br>Master’s thesis</div><div><h3>Fermionic Casimir effect on the lattice</h3><p>I modeled hard boundary constraints with MIT Bag–type conditions, reproduced continuum reference values, and resolved apparent universality violations in unstable discretisations through numerical regularisation.</p><div class="tags"><span class="tag">Lattice fermions</span><span class="tag">Numerical analysis</span></div></div></article></div></section>
-<section class="cv-section" id="publications"><h2>Publications</h2><div class="pub"><span>01</span><div><strong>Is the lattice fermionic Casimir effect universal?</strong><br>Yash V. Mandlecha and R. V. Gavai · <em>Springer Proceedings in Physics</em> 304 (2024), 322–325. <a href="https://doi.org/10.1007/978-981-97-0289-3_70" target="_blank">DOI ↗</a></div></div><div class="pub"><span>02</span><div><strong>Lattice fermionic Casimir effect in a slab bag and universality</strong><br>Yash V. Mandlecha and R. V. Gavai · <em>Physics Letters B</em> 835 (2022), 137558. <a href="https://doi.org/10.1016/j.physletb.2022.137558" target="_blank">DOI ↗</a></div></div></section>
-<section class="cv-section" id="interests"><h2>Research interests</h2><div class="tags"><span class="tag">Lattice gauge theory</span><span class="tag">Non-perturbative QFT</span><span class="tag">Gradient flow</span><span class="tag">Renormalization</span><span class="tag">High-performance computing</span><span class="tag">Uncertainty quantification</span><span class="tag">Scientific machine learning</span></div></section></div></div></section></main><div data-footer></div><script src="assets/components.js?v=10"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research | Yash Mandlecha</title>
+<meta name="description" content="Projects and publications by Yash Mandlecha: the strong coupling from gradient flow, heavy-quark moments, higher-derivative field theories, machine learning and the Casimir effect.">
+<link rel="canonical" href="https://yashmandlecha.com/research.html">
+<meta property="og:title" content="Research | Yash Mandlecha">
+<meta property="og:description" content="Projects and publications by Yash Mandlecha: the strong coupling from gradient flow, heavy-quark moments, higher-derivative field theories, machine learning and the Casimir effect.">
+<meta property="og:image" content="https://yashmandlecha.com/assets/img/portrait.webp">
+<link rel="icon" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon.png">
+<link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<script>{const h=new Date().getHours();if(h<6||h>=18)document.documentElement.dataset.theme="midnight"}</script>
+<link rel="stylesheet" href="assets/style.css?v=40">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Yash Mandlecha</a>
+  <nav aria-label="Main"><a href="research.html" aria-current=page>Research</a><a href="cv.html">Curriculum vitae</a><a href="blog.html">Blog</a><a href="art.html">Art</a></nav>
+</div></header>
+<main id="main">
+<section class="page photo chalk"><div class="wrap">
+  <h1>Research</h1>
+  <p class="aside">The laws of quantum fields can fit on a single line. Working out what they predict can take a supercomputer, and that is where I work.</p>
+</div></section>
+<div class="rows"><div class="wrap">
+<article class="proj" id="gradient-flow">
+  <div>
+    <p class="when"><span class="now">Ongoing</span>, since December 2024</p>
+    <h3>The strong coupling <span class="m">α<sub>s</sub></span> from gradient flow</h3>
+    <p>The strong coupling <span class="m">α<sub>s</sub></span> sets the strength of the force between quarks and gluons, and precision tests of the Standard Model depend on it. We are working towards a determination at the <span class="m">Z</span> mass with an uncertainty of about 0.3%.</p>
+    <p>Gradient flow smooths the gauge field, and the flow time acts as a length scale. Following the coupling along the flow gives its β-function directly from simulation, with no need to match step by step between lattices.</p>
+    <ul><li>I built a Python framework that takes the coupling from raw simulation output through to its running.</li><li>It tracks autocorrelation and correlated errors, and tests how much each modelling choice matters.</li><li>Bayesian model averaging, run in parallel on HPC systems, weighs competing fits.</li></ul>
+    <p class="uses">Python, HPC, Bayesian model averaging</p>
+    <p class="refs"><a href="https://arxiv.org/abs/2603.21059">Paper on arXiv</a><a href="https://indico.ph.ed.ac.uk/event/393/contributions/4260/">Edinburgh talk</a></p>
+  </div>
+  <div><figure class="flow"><canvas id="flow" role="img" aria-label="A colourful field of random angles that smooths into large domains as flow time increases"></canvas><div class="control"><label for="flow-time">Flow time</label><input id="flow-time" type="range" min="0" max="89" value="0"><output id="flow-out" for="flow-time">t = 0.0</output></div></figure><figure class="viz"><canvas id="fig-rg" role="img" aria-label="Curves from several starting simulations bend towards one shared renormalized trajectory"></canvas></figure></div>
+</article>
+<article class="proj" id="moments">
+  <div>
+    <p class="when"><span class="now">Ongoing</span>, since January 2026</p>
+    <h3><span class="m">α<sub>s</sub></span> and heavy-quark masses from lattice QCD moments</h3>
+    <p>Time moments of heavy-quark correlators can be computed both on the lattice and in perturbation theory. Comparing the two gives <span class="m">α<sub>s</sub></span> and the heavy-quark masses together, by a route quite different from gradient flow.</p>
+    <ul><li>A Python pipeline pulls pseudoscalar correlators from large SQLite databases and builds reduced moments across ensembles and quark masses.</li><li>Joint Bayesian fits include lattice-spacing corrections, sea-quark mass mistuning and the gluon condensate.</li><li>I’m now studying how the choice of perturbative expansion affects the result, including renormalon-subtracted versions.</li></ul>
+    <p class="uses">Python, SQL, HPC, correlated Bayesian fits</p>
+
+  </div>
+  <figure class="viz"><canvas id="fig-mom" role="img" aria-label="A heavy quark loop with gluons above a peaked curve; a higher moment moves both to longer times"></canvas><div class="control"><label for="mom-n">Moment</label><input id="mom-n" type="range" min="4" max="12" step="2" value="6"><output id="mom-out" for="mom-n"></output></div></figure>
+</article>
+<article class="proj" id="higher-derivative">
+  <div>
+    <p class="when"><span class="now">Ongoing</span>, since May 2023</p>
+    <h3>Higher-derivative and Lee–Wick theories</h3>
+    <p>Adding higher derivatives to a quantum field theory tames its behaviour at short distances, but it also introduces ghosts: states of negative norm that put unitarity and causality in question. Lee–Wick theories and some approaches to quantum gravity share this structure, and it is most often studied by expanding in a weak coupling.</p>
+    <p>We take a nonperturbative approach. Working with interacting scalar φ⁴ theory, we compute at finite coupling, without relying on that expansion, in two independent ways:</p>
+    <ul><li>Hamiltonian methods, which give the interacting spectrum and propagators directly from large, sparse matrices.</li><li>Lattice Monte Carlo simulations, which give correlation functions from the path integral.</li></ul>
+    <p style="margin-top:14px">Comparing the two tests each method against the other, and perturbation theory becomes a check at weak coupling instead of the starting point. The longer-term goal is a nonperturbative understanding of Lee–Wick theories.</p>
+    <p class="uses">Monte Carlo simulations, Hamiltonian methods, C++, Python, Mathematica, HPC</p>
+
+  </div>
+  <figure class="viz"><canvas id="fig-hd" role="img" aria-label="Response of a field to a point source: an infinite spike in the ordinary theory becomes a smooth summit with the higher-derivative term. Below, the particle and ghost masses, which merge and turn complex as M falls"></canvas><div class="control"><label for="hd-m">Scale M</label><input id="hd-m" type="range" min="1" max="5.5" step="0.1" value="4"><output id="hd-out" for="hd-m"></output></div></figure>
+</article>
+<article class="proj" id="machine-learning">
+  <div>
+    <p class="when">January to August 2024</p>
+    <h3>Machine learning for phase transitions</h3>
+    <p>Can a neural network find a phase transition from pictures of the system alone, without the underlying equations? I trained convolutional networks to do this, then used transfer learning to see how well they carry over to related systems.</p>
+    <p>Histogram reweighting, a standard Monte Carlo technique, sharpened the predictions.</p>
+    <p class="uses">TensorFlow, Keras, convolutional networks, transfer learning</p>
+
+  </div>
+  <figure class="viz"><canvas id="fig-ising" role="img" aria-label="A live Ising model beside its exact order curve, with a marker at the current temperature"></canvas><div class="control"><label for="ising-t">Temperature</label><input id="ising-t" type="range" min="1.5" max="3.3" step="0.01" value="2.27"><output id="ising-out" for="ising-t"></output></div></figure>
+</article>
+<article class="proj" id="casimir">
+  <div>
+    <p class="when">2021 to 2022, with Rajiv Gavai</p>
+    <h3>The Casimir effect for lattice fermions</h3>
+    <p>Two walls change the energy of the vacuum between them. For fermions on a lattice, earlier work suggested the answer depended on how you discretized them, which would break universality.</p>
+    <p>With MIT bag walls, naive, Wilson and overlap fermions all reach the known continuum result as the lattice spacing goes to zero. The apparent violation for naive fermions goes away when the continuum limit is taken properly.</p>
+    <p class="uses">Lattice fermions, numerical analysis</p>
+    <p class="refs"><a href="https://doi.org/10.1016/j.physletb.2022.137558">Physics Letters B</a><a href="https://arxiv.org/abs/2603.28789">Thesis on arXiv</a></p>
+  </div>
+  <figure class="viz"><canvas id="fig-cas" role="img" aria-label="Waves between two walls take only certain shapes, and arrows push the walls together"></canvas><div class="control"><label for="cas-l">Distance L</label><input id="cas-l" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="cas-out" for="cas-l"></output></div></figure>
+</article>
+<p class="note">Figures are interactive illustrations, not research results.</p>
+<section class="proj" style="display:block" id="publications">
+  <h2 style="margin-bottom:24px">Publications</h2>
+  <ul class="pubs">
+    <li><span class="when">2026</span><div><strong>Towards determination of the strong coupling <span class="m">α<sub>s</sub></span>(<span class="m">m<sub>Z</sub></span>) from four-flavor lattice QCD using the continuous β-function method</strong>Y. Mandlecha, A. Bazavov, A. Chauhan, M. Dai, C. DeTar, A. El-Khadra, S. Gottlieb, A. Hasenfratz, L. Hostetler, A. S. Kronfeld, E. T. Neil, C. T. Peterson and J. Simone, for the Fermilab Lattice and MILC collaborations. PoS(LATTICE2025)207.<p class="refs"><a href="https://arxiv.org/abs/2603.21059">arXiv:2603.21059</a><a href="https://doi.org/10.22323/1.518.0207">DOI</a></p></div></li>
+    <li><span class="when">2024</span><div><strong>Is the lattice fermionic Casimir effect universal?</strong>Y. V. Mandlecha and R. V. Gavai. Springer Proceedings in Physics 304, 322–325.<p class="refs"><a href="https://doi.org/10.1007/978-981-97-0289-3_70">DOI</a></p></div></li>
+    <li><span class="when">2022</span><div><strong>Lattice fermionic Casimir effect in a slab bag and universality</strong>Y. V. Mandlecha and R. V. Gavai. Physics Letters B 835, 137558.<p class="refs"><a href="https://arxiv.org/abs/2207.00889">arXiv:2207.00889</a><a href="https://doi.org/10.1016/j.physletb.2022.137558">DOI</a></p></div></li>
+    <li><span class="when">Thesis</span><div><strong>The Casimir effect for lattice fermions</strong>Y. V. Mandlecha. BS–MS thesis, IISER Bhopal, 2022. Posted to arXiv in 2026.<p class="refs"><a href="https://arxiv.org/abs/2603.28789">arXiv:2603.28789</a></p></div></li>
+  </ul>
+</section>
+<section class="proj" style="display:block" id="talks">
+  <h2 style="margin-bottom:24px">Talks</h2>
+  <ul class="pubs">
+    <li><span class="when">May 2026</span><div><strong>Standard Model parameters and observables from gradient flow</strong>Higgs Centre for Theoretical Physics, Edinburgh. <a href="https://indico.ph.ed.ac.uk/event/393/contributions/4260/">Slides</a></div></li>
+    <li><span class="when">2025</span><div><strong>42nd International Symposium on Lattice Field Theory (Lattice 2025)</strong>TIFR, Mumbai.</div></li>
+  </ul>
+</section>
+</div></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p class="aside">Questions, ideas or just a hello. I’d love to hear from you.</p>
+  <ul>
+    <li><a class="ico" href="mailto:mandlec1@msu.edu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5Zm1.8 1.8L12 12l7.2-5.2H4.8ZM19.2 17V9.1L12 14.3 4.8 9.1V17h14.4Z"/></svg>mandlec1@msu.edu</a></li>
+    <li><a class="ico" href="https://github.com/YashMandlecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .7Z"/></svg>GitHub</a></li>
+    <li><a class="ico" href="https://linkedin.com/in/yashmandlecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 2.8A2.6 2.6 0 1 1 4.6 8a2.6 2.6 0 0 1 0-5.2ZM2.4 9.8h4.4V22H2.4V9.8Zm7.1 0h4.2v1.7h.1c.6-1.1 2-2.3 4.2-2.3 4.5 0 5.3 2.9 5.3 6.8v6h-4.4v-5.3c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V22H9.5V9.8Z"/></svg>LinkedIn</a></li>
+    <li><a class="ico" href="https://inspirehep.net/literature?q=a%20mandlecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5V2Zm2 2v16h11V8h-4V4H7Zm2 7h7v2H9v-2Zm0 4h7v2H9v-2Z"/></svg>INSPIRE</a></li>
+    <li><a class="ico" href="https://www.instagram.com/artbyyaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 2h9.4A5.3 5.3 0 0 1 22 7.3v9.4a5.3 5.3 0 0 1-5.3 5.3H7.3A5.3 5.3 0 0 1 2 16.7V7.3A5.3 5.3 0 0 1 7.3 2Zm-.2 2A3.1 3.1 0 0 0 4 7.1v9.8A3.1 3.1 0 0 0 7.1 20h9.8a3.1 3.1 0 0 0 3.1-3.1V7.1A3.1 3.1 0 0 0 16.9 4H7.1Zm10.1 1.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>Instagram</a></li>
+  </ul>
+  <small>© 2026 Yash Mandlecha.</small>
+</div></footer>
+<script src="assets/analytics.js?v=40"></script>
+<script src="assets/flow.js?v=40"></script>
+<script src="assets/figures.js?v=40"></script>
+</body>
+</html>

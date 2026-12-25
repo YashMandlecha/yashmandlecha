@@ -1,0 +1,14 @@
+# GitHub Pages: files kept in the repository but left out of the public site.
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - README.md
+  - index_old.html
+  - blog_old.html
+  - assets/*.jpg
+  - assets/FNAL_MILC_Nf0_beta.webp
+  - assets/apple-touch-icon.png
+  - assets/search.js
+  - assets/site-search.js
+  - assets/script.js
+  - assets/search-index.json
