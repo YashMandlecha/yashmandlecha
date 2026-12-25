@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Send a blog email</title>
+<style>
+:root{color-scheme:light;--ink:#10253a;--soft:#44596b;--line:#c3d3de;--field:#12324a;--accent:#b8432a}
+*{box-sizing:border-box}body{margin:0;background:#eaf1f5;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 18px 64px}h1{font:600 2rem/1.15 Georgia,serif;margin:0 0 20px}h2{font:600 1.3rem/1.2 Georgia,serif;margin:40px 0 8px}
+label{display:block;font-weight:600;margin:16px 0 6px}input,textarea{width:100%;font:inherit;color:inherit;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:#fff}
+textarea{min-height:150px;resize:vertical}button{font:600 16px system-ui,sans-serif;min-height:46px;padding:0 20px;border:1px solid var(--field);border-radius:4px;background:var(--field);color:#fff;cursor:pointer}
+button.plain{background:none;color:var(--field)}button:disabled{opacity:.5;cursor:default}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.soft{color:var(--soft);font-size:15px}#status{min-height:1.6em;margin:18px 0 0;font-weight:600}#status.bad{color:var(--accent)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li button{min-height:44px;border:0;padding:0 8px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Send a blog email</h1>
+<form id="lock" hidden>
+  <p id="lock-text"></p>
+  <label for="pass">Passphrase</label><input id="pass" type="password" autocomplete="current-password" required>
+  <div id="again" hidden><label for="pass2">Passphrase again</label><input id="pass2" type="password" autocomplete="new-password"></div>
+  <div class="row"><button id="lock-go">Unlock</button></div>
+</form>
+<form id="mail" hidden>
+  <label for="subject">Subject</label><input id="subject" required maxlength="150">
+  <label for="url">Article link</label><input id="url" type="url" required>
+  <label for="message">Message</label><textarea id="message" required></textarea>
+  <p class="soft">The link, your name and how to unsubscribe are added below your message.</p>
+  <div class="row"><button type="button" class="plain" id="test">Send me a test</button><button id="send">Send</button><button type="button" class="plain" id="cancel" hidden>Cancel</button></div>
+</form>
+<p id="status" role="status" aria-live="polite">Loading…</p>
+<section id="people" hidden><h2>Subscribers</h2><p class="soft" id="count"></p><ul id="list"></ul></section>
+</main><script>
+const $ = id => document.getElementById(id), text = new TextEncoder(), plain = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))), raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const server = (name, ...args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[name](...args));
+const say = (s, bad) => { $('status').textContent = s; $('status').className = bad ? 'bad' : ''; };
+const RSA = {name: 'RSA-OAEP', hash: 'SHA-256'}, ROUNDS = 600000;
+let state, people = [], sure = false;
+
+// The passphrase never leaves this page. It protects the private key; the private key reads the list.
+const lockKey = async (pass, salt, rounds) => crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds},
+  await crypto.subtle.importKey('raw', text.encode(pass), 'PBKDF2', false, ['deriveKey']), {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+const makeKeys = async pass => {
+  const pair = await crypto.subtle.generateKey({...RSA, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1])}, true, ['encrypt', 'decrypt']);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const locked = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await lockKey(pass, salt, ROUNDS), await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+  return {publicKey: b64(await crypto.subtle.exportKey('spki', pair.publicKey)), salt: b64(salt), iv: b64(iv), rounds: ROUNDS, privateKey: b64(locked)};
+};
+const unlock = async (k, pass) => crypto.subtle.importKey('pkcs8',
+  await crypto.subtle.decrypt({name: 'AES-GCM', iv: raw(k.iv)}, await lockKey(pass, raw(k.salt), k.rounds), raw(k.privateKey)), RSA, false, ['decrypt']);
+
+const readList = async key => {
+  const found = new Map();
+  for (const line of state.lines) {
+    let email; try { email = plain.decode(await crypto.subtle.decrypt(RSA, key, raw(line))).trim().toLowerCase(); } catch { continue; }
+    if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email) || email.length > 180) continue;
+    if (found.has(email)) { found.get(email).lines.push(line); continue; }
+    const id = b64(await crypto.subtle.digest('SHA-256', text.encode(line))).slice(0, 16);
+    found.set(email, {email, id, lines: [line]});
+  }
+  people = [...found.values()];
+};
+const waiting = () => { const done = new Set(state.sent[$('url').value.trim()] || []); return people.filter(p => !done.has(p.id)); };
+const draw = () => {
+  sure = false; $('cancel').hidden = true;
+  const n = waiting().length, done = people.length - n;
+  $('send').textContent = n ? `Send to ${n} ${n === 1 ? 'person' : 'people'}` : 'Nobody left to send to'; $('send').disabled = !n;
+  $('count').textContent = `${people.length} in total${done ? `, ${done} already sent this article` : ''}. You can send ${state.quota} more emails today.`;
+  $('list').replaceChildren(...people.map(p => { const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+    s.textContent = p.email; b.textContent = 'Remove'; b.className = 'plain'; b.setAttribute('aria-label', 'Remove ' + p.email);
+    b.onclick = () => { if (b.textContent === 'Remove') { b.textContent = 'Really remove?'; return; } b.disabled = true;
+      server('removeLines', p.lines).then(l => { state.lines = l; people = people.filter(x => x !== p); draw(); say('Removed.'); }, fail); };
+    li.append(s, b); return li; }));
+};
+const fail = e => { say(e.message || 'Something went wrong.', true); busy(false); };
+const busy = on => { ['send', 'test'].forEach(b => { $(b).disabled = on; }); if (!on) draw(); };
+const mail = () => ({subject: $('subject').value.trim(), url: $('url').value.trim(), message: $('message').value.trim()});
+
+const start = async () => {
+  state = await server('getState');
+  const isNew = !state.keys;
+  $('lock-text').textContent = isNew ? 'First time here. Choose a long passphrase and keep it in your password manager. If you lose it, the list cannot be read again.' : '';
+  $('again').hidden = !isNew; $('pass2').required = isNew; $('pass').minLength = isNew ? 12 : 0; $('lock-go').textContent = isNew ? 'Create' : 'Unlock';
+  $('lock').hidden = false; say('');
+};
+$('lock').onsubmit = async e => {
+  e.preventDefault(); const pass = $('pass').value;
+  if (!state.keys && pass !== $('pass2').value) return say('The two passphrases are different.', true);
+  $('lock-go').disabled = true; say('Working…');
+  try {
+    if (!state.keys) { const k = await makeKeys(pass); await server('saveKeys', k); state.keys = k; }
+    let key; try { key = await unlock(state.keys, pass); } catch { $('lock-go').disabled = false; return say('That passphrase is not right.', true); }
+    await readList(key);
+    $('pass').value = $('pass2').value = '';
+    const a = state.article, box = document.createElement('textarea'), decode = s => { box.innerHTML = s; return box.value; };
+    if (a) { $('subject').value = 'New article: ' + decode(a.title); $('url').value = a.url; $('message').value = `Hello,\n\nI’ve published a new article, “${decode(a.title)}”.` + (a.about ? `\n\n${decode(a.about)}` : ''); }
+    $('lock').hidden = true; $('mail').hidden = $('people').hidden = false; draw(); say('Sending from ' + state.sender);
+  } catch (err) { $('lock-go').disabled = false; say(err.message, true); }
+};
+['subject', 'url', 'message'].forEach(f => $(f).addEventListener('input', draw));
+$('cancel').onclick = () => { draw(); say('Not sent.'); };
+$('test').onclick = () => { if (!$('mail').reportValidity()) return; busy(true); say('Sending a test…'); server('sendTest', mail()).then(q => { state.quota = q; busy(false); say('Test sent to ' + state.sender); }, fail); };
+$('mail').onsubmit = async e => {
+  e.preventDefault(); const to = waiting();
+  if (!sure) { sure = true; $('send').textContent = `Yes, send to ${to.length} now`; $('cancel').hidden = false; return say('This cannot be undone.'); }
+  const m = mail(); busy(true); $('cancel').hidden = true; let failed = 0, sent = 0;
+  try {
+    for (let i = 0; i < to.length; i += 20) {
+      say(`Sending… ${i} of ${to.length}`);
+      const part = to.slice(i, i + 20), r = await server('sendBatch', m, part.map(({id, email}) => ({id, email})));
+      state.sent[m.url] = r.done; state.quota = r.quota; failed += r.failed.length; sent += part.filter(p => r.done.includes(p.id)).length;
+      if (r.quota < 1) break;
+    }
+    busy(false); const left = to.length - sent - failed;
+    say(`Sent to ${sent}.` + (failed ? ` ${failed} could not be sent.` : '') + (left ? ` ${left} are waiting for tomorrow’s Gmail limit; come back and press Send again.` : ''), failed || left);
+  } catch (err) { fail(err); }
+};
+start().catch(fail);
+</script></body></html>

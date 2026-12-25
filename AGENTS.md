@@ -68,6 +68,7 @@ To swap one in, change the `url()` in `style.css`.
 - Higher-derivative project: stress the nonperturbative approach, say "we", say "Monte Carlo simulations" (not HMC), and describe Lee-Wick theories as the longer-term goal. Make no "first" claim: earlier lattice work exists (Jansen, Kuti and Liu 1993, hep-lat/9305003).
 - The menu says "Curriculum vitae", not "CV"; no CV link among the home page buttons.
 - Short personal statements use `class="aside"` (serif italic): page introductions, the two home teasers, the contact line.
+- Say "article", not "essay".
 - No jump links under the Research heading. Keep the contact line general.
 - No advisor on the home page. Logos sit beside link names, not instead of them.
 
@@ -77,7 +78,7 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 
 ## Known gaps
 - Comments and claps are saved only in the visitor's browser. Nobody else sees them. A real service is needed for shared comments.
-- Subscribe opens an email draft to Yash; there is no mailing list.
+- Subscribe: sign-ups are encrypted in the browser and saved by a Google script in the private repository `blog-subscribers`; Yash sends mail from a private page. Code and instructions: `tools/newsletter/`. Never commit the GitHub token or the passphrase.
 - `art15` has no title. The date of the TUM school is unknown.
 - The blog shows one essay for now, by Yash's choice.
 - Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). The order curves in `figures.js` were measured with the same code on a 96x96 lattice. Remake `thumb-machine-learning.webp` after changing it.

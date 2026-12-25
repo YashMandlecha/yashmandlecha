@@ -66,15 +66,42 @@ document.querySelectorAll("[data-comments]").forEach(section => {
   });
 });
 
+// Sign-ups: the address is encrypted here, before it leaves the page. data-endpoint is the web address
+// of the script in tools/newsletter. While it is empty, the form opens an email to Yash instead.
+const encryptAddress = async (address, publicKey) => {
+  const bytes = Uint8Array.from(atob(publicKey), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("spki", bytes, {name: "RSA-OAEP", hash: "SHA-256"}, false, ["encrypt"]);
+  const sealed = await crypto.subtle.encrypt({name: "RSA-OAEP"}, key, new TextEncoder().encode(address));
+  return btoa(String.fromCharCode(...new Uint8Array(sealed)));
+};
+
 document.querySelectorAll("[data-subscribe-form]").forEach(form => {
   const status = form.querySelector(".form-status");
+  const button = form.querySelector("button");
   const input = form.elements.email;
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const subject = encodeURIComponent("Subscribe me to Yash Mandlecha's Blog");
-    const body = encodeURIComponent(`Please subscribe ${input.value.trim()} to new blog updates.`);
-    status.textContent = "Your email app is opening—send the prepared message to confirm.";
-    window.location.href = `mailto:mandlec1@msu.edu?subject=${subject}&body=${body}`;
+    const address = input.value.trim(), endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      const subject = encodeURIComponent("Subscribe me to Yash Mandlecha's Blog");
+      const body = encodeURIComponent(`Please subscribe ${address} to new articles.`);
+      status.textContent = "Your email app is opening. Send the message to confirm.";
+      window.location.href = `mailto:mandlec1@msu.edu?subject=${subject}&body=${body}`;
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "One moment…";
+    try {
+      const {key} = await (await fetch(`${endpoint}?action=key`)).json();
+      const c = await encryptAddress(address.toLowerCase(), key);
+      const reply = await (await fetch(endpoint, {method: "POST", body: JSON.stringify({c, website: form.elements.website?.value ?? ""})})).json();
+      if (!reply.ok) throw new Error();
+      form.reset();
+      status.textContent = "Thank you. You’re on the list.";
+    } catch {
+      status.textContent = "That didn’t work. Please try again later.";
+    }
+    button.disabled = false;
   });
 });

@@ -2,6 +2,7 @@
 exclude:
   - AGENTS.md
   - CLAUDE.md
+  - tools
   - README.md
   - index_old.html
   - blog_old.html
