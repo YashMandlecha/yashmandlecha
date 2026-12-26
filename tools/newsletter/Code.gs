@@ -2,11 +2,13 @@
    Sign-ups arrive already encrypted by the visitor's browser. This script never sees a sign-up
    address in plain text; it only stores the encrypted line in a private GitHub repository.
    Addresses are decrypted in the owner's browser (Send.html) and sent from the owner's Gmail.
-   Script property needed: GITHUB_TOKEN. Optional: GITHUB_REPO. Never put the token in this file. */
+   Script property needed: GITHUB_TOKEN. Optional: OPENAI_API_KEY (checks comments), GITHUB_REPO.
+   Never put a token or key in this file. */
 const SITE = 'https://yashmandlecha.com/';
 const NAME = 'Yash Mandlecha';
 const LIST = 'subscribers.txt', KEYS = 'keys.json', SENT = 'sent.json', COMMENTS = 'comments.json';
 const MAX_LINES = 2500, MAX_PER_HOUR = 30, MAX_COMMENTS_PER_HOUR = 6, MAX_CLAPS_PER_HOUR = 500, MAX_COMMENTS = 1000;
+const DOUBT = 0.3;   // comments scoring above this for any kind of abuse (0 to 1) wait for the owner
 
 /* ---------- Public: anyone can reach these two ---------- */
 function doGet(e) {
@@ -50,30 +52,55 @@ function addClaps_(data) {
   });
 }
 
-/* A private comment is only emailed. A public one is emailed and waits in comments.json until the owner approves it.
-   The writer's email address goes into the email to the owner and is not stored. */
+/* A private comment is only emailed. A public one is checked by check_: it is shown at once, or waits in comments.json
+   until the owner approves it. The writer's email address goes into the email to the owner and nowhere else. */
 function addComment_(data) {
   const one = s => String(s || '').replace(/[\x00-\x1f\x7f]+/g, ' ').trim();
   const post = String(data.post || ''), name = one(data.name), email = one(data.email), open = data.visible === true;
   const message = String(data.message || '').replace(/\r/g, '').trim();
   if (!isPost_(post) || !name || name.length > 80 || !message || message.length > 1500 ||
     email.length > 254 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) return {ok: false};
+  if (!locked_(() => allow_('comments', 1, MAX_COMMENTS_PER_HOUR))) return {ok: false};
+  const verdict = open ? check_(name, message) : null, shown = !!verdict && verdict.publish;   // slow, so not while locked
   return locked_(() => {
-    if (!allow_('comments', 1, MAX_COMMENTS_PER_HOUR)) return {ok: false};
     if (open) {
       const file = read_(COMMENTS), all = file ? JSON.parse(file.text) : [];
       if (all.length >= MAX_COMMENTS) return {ok: false};
-      all.push({id: Utilities.getUuid(), post: post, name: name, date: new Date().toISOString(), message: message, shown: false});
+      all.push({id: Utilities.getUuid(), post: post, name: name, date: new Date().toISOString(), message: message, shown: shown});
       write_(COMMENTS, JSON.stringify(all, null, 1), file, 'New comment');
+      if (shown) CacheService.getScriptCache().remove('comments');
     }
     try {
       MailApp.sendEmail({to: Session.getEffectiveUser().getEmail(), replyTo: email, name: 'Blog comments',
-        subject: (open ? 'Comment to approve' : 'Private comment') + ' from ' + name,
-        body: message + '\n\n' + name + ', ' + email + '\n' + SITE + 'blog-' + post + '.html\n\n' +
-          (open ? 'To show it on the page, open your sending page and press Approve.' : 'This comment is private. Reply to this email to answer.')});
+        subject: (!open ? 'Private comment' : shown ? 'New comment' : 'Comment to approve') + ' from ' + name,
+        body: message + '\n\n' + name + ', ' + email + '\n' + SITE + 'blog-' + post + '\n\n' +
+          (!open ? 'This comment is private. Reply to this email to answer.' :
+            shown ? 'It is on the page now. To remove it, open your sending page and press Delete.' :
+            'To show it on the page, open your sending page and press Approve.\nWhy it is waiting: ' + verdict.reason)});
     } catch (err) { console.error(err); if (!open) return {ok: false}; }
-    return {ok: true};
+    return {ok: true, shown: shown};
   });
+}
+
+/* Decides whether a public comment can be shown at once. OpenAI's free moderation service looks for abuse, not opinions,
+   so respectful disagreement passes. It can only publish or hold: links, contact details, any sign of abuse, an error or a
+   missing OPENAI_API_KEY hold the comment for the owner. Only the name and the comment are sent. */
+function check_(name, message) {
+  const hold = reason => ({publish: false, reason: reason}), text = name + '\n' + message;
+  const key = PropertiesService.getScriptProperties().getProperty('OPENAI_API_KEY');
+  if (!key) return hold('automatic checking is off.');
+  if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|ru|cn|info|biz|xyz|top|shop|site|online|link|me|co)\b/i.test(text)) return hold('it contains a link.');
+  if (/\S@\S|(\d[\s().-]*){8,}/.test(text)) return hold('it contains an email address or a long number.');
+  if (/mandlecha/i.test(name)) return hold('it uses your name.');
+  try {
+    const r = UrlFetchApp.fetch('https://api.openai.com/v1/moderations', {method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: {Authorization: 'Bearer ' + key}, payload: JSON.stringify({model: 'omni-moderation-latest', input: text})});
+    if (r.getResponseCode() !== 200) { console.error(r.getContentText()); return hold('the automatic check failed (' + r.getResponseCode() + ').'); }
+    const result = JSON.parse(r.getContentText()).results[0], scores = result.category_scores;
+    const top = Object.keys(scores).sort((a, b) => scores[b] - scores[a])[0];
+    if (result.flagged === false && scores[top] < DOUBT) return {publish: true, reason: ''};
+    return hold('possible ' + top.replace(/[\/-]/g, ' ') + '.');
+  } catch (err) { console.error(err); return hold('the automatic check failed.'); }
 }
 
 /* ---------- Owner only: called from Send.html ---------- */

@@ -78,7 +78,7 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 `_config.yml` lists files kept in the repository but left out of the public site, including this one.
 
 ## Known gaps
-- Comments and claps go to the same Google script as sign-ups (`tools/newsletter/`). Public comments appear only after Yash approves them; private ones are only emailed. The script on Google must be updated by hand when `Code.gs` or `Send.html` changes.
+- Comments and claps go to the same Google script as sign-ups (`tools/newsletter/`). Public comments are checked for abuse by OpenAI's free moderation service if the script has an `OPENAI_API_KEY`, and otherwise wait for Yash; private ones are only emailed. The script on Google must be updated by hand when `Code.gs` or `Send.html` changes.
 - Subscribe: sign-ups are encrypted in the browser and saved by a Google script in the private repository `blog-subscribers`; Yash sends mail from a private page. Code and instructions: `tools/newsletter/`. Never commit the GitHub token or the passphrase.
 - `art15` has no title.
 - The blog shows one essay for now, by Yash's choice.

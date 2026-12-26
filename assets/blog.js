@@ -49,13 +49,14 @@ if (community) {
     item.append(heading, message);
     return item;
   };
-  fetch(`${ENDPOINT}?action=post&post=${encodeURIComponent(post)}`).then(r => r.json()).then(data => {
+  const loadPost = () => fetch(`${ENDPOINT}?action=post&post=${encodeURIComponent(post)}`).then(r => r.json()).then(data => {
     if (!data.ok) return;
-    claps += data.claps;
+    claps = Math.max(claps, data.claps);
     showClaps();
     list.replaceChildren(...data.comments.map(renderComment));
     community.querySelector(".comment-total").textContent = data.comments.length;
   }).catch(() => {});
+  loadPost();
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -64,9 +65,10 @@ if (community) {
     submit.disabled = true;
     status.textContent = "One moment…";
     try {
-      await send({type: "comment", post, visible, name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website")});
+      const reply = await send({type: "comment", post, visible, name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website")});
       form.reset();
-      status.textContent = visible ? "Thank you. Your comment will appear after a short review." : "Thank you. Your comment was sent privately.";
+      if (reply.shown) await loadPost();
+      status.textContent = reply.shown ? "Thank you. Your comment is on the page." : visible ? "Thank you. Your comment will appear after a short review." : "Thank you. Your comment was sent privately.";
     } catch {
       status.textContent = "That didn’t work. Please try again later.";
     }

@@ -27,7 +27,8 @@ message are filled in from it. Send a test, then press Send and confirm.
 ## Claps and comments
 - Claps: one total per article, kept in the script property `CLAPS`. A visitor can add up to 20 per page visit.
 - Private comments are only emailed to Yash. Reply to the email to answer the writer.
-- Public comments are emailed too, and wait in `comments.json` in the private repository. Open the `/dev` page and press Approve or Delete; no passphrase needed. The writer's email address is never stored there.
+- Public comments can be checked for abuse by OpenAI's free moderation service: add the script property `OPENAI_API_KEY`. Respectful comments, including disagreement, then appear at once. Possible abuse, links, contact details, and everything while the check fails wait for Yash. It does not recognise spam without links. Only the name and comment are sent. `DOUBT` in `Code.gs` sets how strict it is; remove the property to switch it off.
+- Every public comment is emailed too. Waiting ones are kept in `comments.json` in the private repository. Open the `/dev` page and press Approve or Delete; no passphrase needed. The writer's email address is never stored there.
 - A new article works by itself if its file is `blog-NAME.html` and its `article-community` section has `data-post="NAME"`.
 
 ## Good to know
