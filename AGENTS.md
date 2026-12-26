@@ -5,8 +5,8 @@ Plain HTML, CSS and JavaScript. No build step, no framework, no dependencies.
 This repository is public, so keep private information out of this file too.
 
 ## Run it
-    python3 -m http.server 8765 --bind 127.0.0.1
-Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve them to be sure.
+    python3 tools/serve.py
+Open http://127.0.0.1:8765. Links between pages need this server; they do not work when files are opened directly.
 
 ## Pages
 | File | What it holds |
@@ -33,6 +33,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 `script.js`, `search.js`, `site-search.js` and `search-index.json` belong to older versions and are not loaded.
 
 ## Common edits
+- **Links between pages:** leave out `.html` (`href="blog"`, home is `href="/"`). GitHub Pages and `tools/serve.py` both serve them.
 - **Header, footer or `<head>`:** repeated in all six live pages. Change every one.
 - **Phones:** check every change at 320, 390 and 844x390. On touch screens standalone links and sliders are 44px tall (`pointer:coarse` in `style.css`). Keep "Lee–Wick" and "q-state" joined with a word joiner (U+2060).
 - **CSS or JS:** raise the `?v=` number in all six pages so browsers fetch the new file.

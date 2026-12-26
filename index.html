@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon.png?2">
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<script>if(location.hostname.endsWith("yashmandlecha.com")&&location.pathname.endsWith(".html"))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
 <script>{const h=new Date().getHours();if(h<6||h>=18)document.documentElement.dataset.theme="midnight"}</script>
 <script>{const m=document.createElement("meta");m.name="theme-color";m.content=document.documentElement.dataset.theme?"#0f1a2b":"#eaf1f5";document.head.append(m)}</script>
 <link rel="stylesheet" href="assets/style.css?v=53">
@@ -21,8 +22,8 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Yash Mandlecha</a>
-  <nav aria-label="Main"><a href="research.html">Research</a><a href="cv.html">Curriculum vitae</a><a href="blog.html">Blog</a><a href="art.html">Art</a></nav>
+  <a class="brand" href="/">Yash Mandlecha</a>
+  <nav aria-label="Main"><a href="research">Research</a><a href="cv">Curriculum vitae</a><a href="blog">Blog</a><a href="art">Art</a></nav>
 </div></header>
 <main id="main">
 <section class="hero photo mountains"><div class="wrap">
@@ -37,18 +38,18 @@
 </div></section>
 
 <section class="band" id="projects"><div class="wrap">
-  <div class="head"><h2>Projects</h2><a href="research.html">All research and publications</a></div>
+  <div class="head"><h2>Projects</h2><a href="research">All research and publications</a></div>
   <ul class="plist">
-  <li><a href="research.html#gradient-flow"><img src="assets/img/thumb-gradient-flow.webp" width="360" height="240" alt="" loading="lazy"><span class="when"><span class="now">Dec 2024 to now</span></span><h3>The strong coupling <span class="m">α<sub>s</sub></span> from gradient flow</h3><p>Measuring <span class="m">α<sub>s</sub></span>, the strength of the strong force, by following how it runs with scale.</p></a></li>
-  <li><a href="research.html#moments"><img src="assets/img/thumb-moments.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-moments-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when"><span class="now">Jan 2026 to now</span></span><h3><span class="m">α<sub>s</sub></span> and heavy-quark masses from moments</h3><p>A second, independent route to the same coupling, using correlators of heavy quarks.</p></a></li>
-  <li><a href="research.html#higher-derivative"><img src="assets/img/thumb-higher-derivative.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-higher-derivative-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when"><span class="now">May 2023 to now</span></span><h3>Higher-derivative and Lee–⁠Wick theories</h3><p>A nonperturbative approach to quantum field theories with ghosts, using Hamiltonian methods and lattice Monte Carlo.</p></a></li>
-  <li><a href="research.html#machine-learning"><img src="assets/img/thumb-machine-learning.webp" width="360" height="240" alt="" loading="lazy"><span class="when">Jan to Aug 2024</span><h3>Machine learning for phase transitions</h3><p>Neural networks that learn to spot a phase transition, generalized to Potts, clock and φ⁴ models.</p></a></li>
-  <li><a href="research.html#casimir"><img src="assets/img/thumb-casimir.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-casimir-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when">2021 to 2022</span><h3>The Casimir effect for lattice fermions</h3><p>Showing that different lattice fermions agree on the energy of empty space between walls.</p></a></li>
+  <li><a href="research#gradient-flow"><img src="assets/img/thumb-gradient-flow.webp" width="360" height="240" alt="" loading="lazy"><span class="when"><span class="now">Dec 2024 to now</span></span><h3>The strong coupling <span class="m">α<sub>s</sub></span> from gradient flow</h3><p>Measuring <span class="m">α<sub>s</sub></span>, the strength of the strong force, by following how it runs with scale.</p></a></li>
+  <li><a href="research#moments"><img src="assets/img/thumb-moments.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-moments-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when"><span class="now">Jan 2026 to now</span></span><h3><span class="m">α<sub>s</sub></span> and heavy-quark masses from moments</h3><p>A second, independent route to the same coupling, using correlators of heavy quarks.</p></a></li>
+  <li><a href="research#higher-derivative"><img src="assets/img/thumb-higher-derivative.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-higher-derivative-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when"><span class="now">May 2023 to now</span></span><h3>Higher-derivative and Lee–⁠Wick theories</h3><p>A nonperturbative approach to quantum field theories with ghosts, using Hamiltonian methods and lattice Monte Carlo.</p></a></li>
+  <li><a href="research#machine-learning"><img src="assets/img/thumb-machine-learning.webp" width="360" height="240" alt="" loading="lazy"><span class="when">Jan to Aug 2024</span><h3>Machine learning for phase transitions</h3><p>Neural networks that learn to spot a phase transition, generalized to Potts, clock and φ⁴ models.</p></a></li>
+  <li><a href="research#casimir"><img src="assets/img/thumb-casimir.webp" width="360" height="240" alt="" loading="lazy" class="day"><img src="assets/img/thumb-casimir-night.webp" width="360" height="240" alt="" loading="lazy" class="night"><span class="when">2021 to 2022</span><h3>The Casimir effect for lattice fermions</h3><p>Showing that different lattice fermions agree on the energy of empty space between walls.</p></a></li>
   </ul>
 </div></section>
 
 
-<a class="strip" href="art.html" aria-label="Visit the art gallery">
+<a class="strip" href="art" aria-label="Visit the art gallery">
   <img src="assets/img/art1.webp" alt="Cello" loading="lazy"><img src="assets/img/art9.webp" alt="Wings of Dusk" loading="lazy"><img src="assets/img/art14.webp" alt="Mirror" loading="lazy"><img src="assets/img/art2.webp" alt="Kasumi" loading="lazy"><img src="assets/img/art13.webp" alt="Listener of Light" loading="lazy">
 </a>
 </main>
