@@ -24,7 +24,7 @@ Open http://127.0.0.1:8765. Opening the files directly mostly works, but serve t
 | `assets/style.css` | All styles. Two themes: glacier by day, midnight from 18:00 to 06:00 visitor time, set by the small script in each `<head>` |
 | `assets/flow.js` | Research page, first figure: XY-model gradient flow, precomputed then scrubbed by the slider |
 | `assets/figures.js` | The other five research figures: RG flow, moments, higher-derivative propagator (free theory), four phase transitions (Ising, Potts, clock, phi^4), Casimir. Transparent, coloured by theme. Textbook formulas or toy simulations, never research data |
-| `assets/blog.js` | Claps, comments, subscribe (see Known gaps) |
+| `assets/blog.js` | Claps, comments, subscribe; all use the script in `tools/newsletter/` |
 | `assets/analytics.js` | Google Analytics (`G-NRBYRV9L8V`, Yash's property), public host name only, no cookies in the EEA, UK or Switzerland. |
 | `assets/greeting.js` | Time-of-day greeting on the home page |
 | `assets/img/` | Optimised images actually served; `bg-*` are the faint page backgrounds, `thumb-*` the home page previews (`-night` versions for evening). `mark.png` is Yash's own यश lettering: **art page only**, by his request |
@@ -77,9 +77,9 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 `_config.yml` lists files kept in the repository but left out of the public site, including this one.
 
 ## Known gaps
-- Comments and claps are saved only in the visitor's browser. Nobody else sees them. A real service is needed for shared comments.
+- Comments and claps go to the same Google script as sign-ups (`tools/newsletter/`). Public comments appear only after Yash approves them; private ones are only emailed. The script on Google must be updated by hand when `Code.gs` or `Send.html` changes.
 - Subscribe: sign-ups are encrypted in the browser and saved by a Google script in the private repository `blog-subscribers`; Yash sends mail from a private page. Code and instructions: `tools/newsletter/`. Never commit the GitHub token or the passphrase.
-- `art15` has no title. The date of the TUM school is unknown.
+- `art15` has no title.
 - The blog shows one essay for now, by Yash's choice.
 - Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). The order curves in `figures.js` were measured with the same code on a 96x96 lattice. Remake `thumb-machine-learning.webp` after changing it.
 - Higher-derivative figure: the free two-dimensional propagator, particle minus ghost, against the ordinary theory. `green()` was checked against direct Fourier integration. After changing the figure, remake `thumb-higher-derivative*.webp`.

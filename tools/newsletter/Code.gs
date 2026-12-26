@@ -1,16 +1,21 @@
-/* Blog newsletter for yashmandlecha.com. Runs as a Google Apps Script; see README.md.
+/* Blog sign-ups, emails, claps and comments for yashmandlecha.com. Runs as a Google Apps Script; see README.md.
    Sign-ups arrive already encrypted by the visitor's browser. This script never sees a sign-up
    address in plain text; it only stores the encrypted line in a private GitHub repository.
    Addresses are decrypted in the owner's browser (Send.html) and sent from the owner's Gmail.
    Script property needed: GITHUB_TOKEN. Optional: GITHUB_REPO. Never put the token in this file. */
 const SITE = 'https://yashmandlecha.com/';
 const NAME = 'Yash Mandlecha';
-const LIST = 'subscribers.txt', KEYS = 'keys.json', SENT = 'sent.json';
-const MAX_LINES = 2500, MAX_PER_HOUR = 30;
+const LIST = 'subscribers.txt', KEYS = 'keys.json', SENT = 'sent.json', COMMENTS = 'comments.json';
+const MAX_LINES = 2500, MAX_PER_HOUR = 30, MAX_COMMENTS_PER_HOUR = 6, MAX_CLAPS_PER_HOUR = 500, MAX_COMMENTS = 1000;
 
 /* ---------- Public: anyone can reach these two ---------- */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'key') return json_({key: publicKey_()});
+  if (e && e.parameter && e.parameter.action === 'post') {
+    const post = String(e.parameter.post || '');
+    if (!isPost_(post)) return json_({ok: false});
+    return json_({ok: true, claps: claps_()[post] || 0, comments: publicComments_().filter(c => c.post === post).map(c => ({name: c.name, date: c.date, message: c.message}))});
+  }
   if (!isOwner_()) return ContentService.createTextOutput('Nothing to see here.');
   return HtmlService.createHtmlOutputFromFile('Send').setTitle('Send a blog email')
     .addMetaTag('viewport', 'width=device-width,initial-scale=1');
@@ -20,12 +25,12 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     if (data.website) return json_({ok: true});                       // hidden field: only bots fill it in
+    if (data.type === 'clap') return json_(addClaps_(data));
+    if (data.type === 'comment') return json_(addComment_(data));
     const line = String(data.c || '');
     if (!/^[A-Za-z0-9+\/]{342}==$/.test(line)) return json_({ok: false});
     return json_(locked_(() => {
-      const cache = CacheService.getScriptCache(), n = Number(cache.get('signups')) || 0;
-      if (n >= MAX_PER_HOUR) return {ok: false};
-      cache.put('signups', String(n + 1), 3600);
+      if (!allow_('signups', 1, MAX_PER_HOUR)) return {ok: false};
       const file = read_(LIST), lines = lines_(file);
       if (lines.length >= MAX_LINES) return {ok: false};
       if (lines.indexOf(line) < 0) write_(LIST, lines.concat(line).join('\n') + '\n', file, 'New subscriber');
@@ -34,11 +39,48 @@ function doPost(e) {
   } catch (err) { console.error(err); return json_({ok: false}); }
 }
 
+function addClaps_(data) {
+  const post = String(data.post || ''), n = Math.floor(Number(data.n));
+  if (!(n >= 1 && n <= 20) || !isPost_(post)) return {ok: false};
+  return locked_(() => {
+    if (!allow_('claps', n, MAX_CLAPS_PER_HOUR)) return {ok: false};
+    const all = claps_(); all[post] = (all[post] || 0) + n;
+    PropertiesService.getScriptProperties().setProperty('CLAPS', JSON.stringify(all));
+    return {ok: true, claps: all[post]};
+  });
+}
+
+/* A private comment is only emailed. A public one is emailed and waits in comments.json until the owner approves it.
+   The writer's email address goes into the email to the owner and is not stored. */
+function addComment_(data) {
+  const one = s => String(s || '').replace(/[\x00-\x1f\x7f]+/g, ' ').trim();
+  const post = String(data.post || ''), name = one(data.name), email = one(data.email), open = data.visible === true;
+  const message = String(data.message || '').replace(/\r/g, '').trim();
+  if (!isPost_(post) || !name || name.length > 80 || !message || message.length > 1500 ||
+    email.length > 254 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)) return {ok: false};
+  return locked_(() => {
+    if (!allow_('comments', 1, MAX_COMMENTS_PER_HOUR)) return {ok: false};
+    if (open) {
+      const file = read_(COMMENTS), all = file ? JSON.parse(file.text) : [];
+      if (all.length >= MAX_COMMENTS) return {ok: false};
+      all.push({id: Utilities.getUuid(), post: post, name: name, date: new Date().toISOString(), message: message, shown: false});
+      write_(COMMENTS, JSON.stringify(all, null, 1), file, 'New comment');
+    }
+    try {
+      MailApp.sendEmail({to: Session.getEffectiveUser().getEmail(), replyTo: email, name: 'Blog comments',
+        subject: (open ? 'Comment to approve' : 'Private comment') + ' from ' + name,
+        body: message + '\n\n' + name + ', ' + email + '\n' + SITE + 'blog-' + post + '.html\n\n' +
+          (open ? 'To show it on the page, open your sending page and press Approve.' : 'This comment is private. Reply to this email to answer.')});
+    } catch (err) { console.error(err); if (!open) return {ok: false}; }
+    return {ok: true};
+  });
+}
+
 /* ---------- Owner only: called from Send.html ---------- */
 function getState() {
   requireOwner_();
   const keys = read_(KEYS);
-  return {keys: keys && JSON.parse(keys.text), lines: lines_(read_(LIST)), sent: sent_(), article: latestArticle_(),
+  return {keys: keys && JSON.parse(keys.text), lines: lines_(read_(LIST)), sent: sent_(), comments: comments_(), article: latestArticle_(),
     quota: MailApp.getRemainingDailyQuota(), sender: Session.getEffectiveUser().getEmail()};
 }
 
@@ -85,6 +127,17 @@ function removeLines(gone) {
   });
 }
 
+function setComment(id, show) {
+  requireOwner_();
+  return locked_(() => {
+    const file = read_(COMMENTS), all = (file ? JSON.parse(file.text) : []).filter(c => show || c.id !== id);
+    all.forEach(c => { if (c.id === id) c.shown = true; });
+    write_(COMMENTS, JSON.stringify(all, null, 1), file, show ? 'Approve comment' : 'Delete comment');
+    CacheService.getScriptCache().remove('comments');
+    return all;
+  });
+}
+
 /* ---------- Helpers: names ending in _ cannot be called from a web page ---------- */
 function isOwner_() {
   const visitor = Session.getActiveUser().getEmail();
@@ -94,6 +147,31 @@ function requireOwner_() { if (!isOwner_()) throw new Error('Not allowed.'); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function lines_(file) { return file ? file.text.split('\n').filter(String) : []; }
 function locked_(work) { const lock = LockService.getScriptLock(); lock.waitLock(20000); try { return work(); } finally { lock.releaseLock(); } }
+
+function allow_(what, n, max) {
+  const cache = CacheService.getScriptCache(), key = what + new Date().toISOString().slice(0, 13), used = Number(cache.get(key)) || 0;
+  if (used + n > max) return false;
+  cache.put(key, String(used + n), 3600);
+  return true;
+}
+/* An article called "x" lives at blog-x.html; anything else is refused. */
+function isPost_(post) {
+  if (!/^[a-z0-9-]{1,60}$/.test(post)) return false;
+  const cache = CacheService.getScriptCache(), hit = cache.get('post-' + post);
+  if (hit) return hit === 'yes';
+  const ok = UrlFetchApp.fetch(SITE + 'blog-' + post + '.html', {muteHttpExceptions: true}).getResponseCode() === 200;
+  cache.put('post-' + post, ok ? 'yes' : 'no', ok ? 21600 : 300);
+  return ok;
+}
+function claps_() { return JSON.parse(PropertiesService.getScriptProperties().getProperty('CLAPS') || '{}'); }
+function comments_() { const file = read_(COMMENTS); return file ? JSON.parse(file.text) : []; }
+function publicComments_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('comments');
+  if (hit) return JSON.parse(hit);
+  const shown = comments_().filter(c => c.shown), text = JSON.stringify(shown);
+  if (text.length < 30000) cache.put('comments', text, 21600);
+  return shown;
+}
 
 function publicKey_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('key');

@@ -1,73 +1,80 @@
-// assets/blog.js
-
-const readStoredJson = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
+// Claps, comments and sign-ups. All of them go to the Google script in tools/newsletter.
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzqsYxcRBa1R0sdIpo-AqZ9P9MGawv5Aq_XczUrZxhFCSYA_tgiFkKuh2EeWCstDI5jHw/exec";
+const send = async data => {
+  const reply = await (await fetch(ENDPOINT, {method: "POST", body: JSON.stringify(data)})).json();
+  if (!reply.ok) throw new Error();
+  return reply;
 };
 
-document.querySelectorAll("[data-reactions]").forEach(section => {
-  const key = `blog-claps-${section.dataset.post}`;
-  const button = section.querySelector(".clap-btn");
-  const countEl = section.querySelector(".clap-count");
-  let count = Number(localStorage.getItem(key)) || 0;
-  countEl.textContent = count;
+const community = document.querySelector(".article-community");
+if (community) {
+  const post = community.dataset.post;
+  const clap = community.querySelector(".clap-btn"), clapCount = community.querySelector(".clap-count");
+  const form = community.querySelector(".comment-form"), list = community.querySelector(".comment-list");
+  const status = form.querySelector(".form-status"), submit = form.querySelector("[type=submit]");
+  let claps = 0, unsent = 0, given = 0, timer;
 
-  button.addEventListener("click", () => {
-    count += 1;
-    localStorage.setItem(key, String(count));
-    countEl.textContent = count;
-    button.setAttribute("aria-pressed", "true");
-    button.classList.remove("is-clapped");
-    requestAnimationFrame(() => button.classList.add("is-clapped"));
+  const showClaps = () => { clapCount.textContent = claps + unsent; };
+  const sendClaps = async () => {
+    const n = unsent;
+    if (!n) return;
+    claps += n; unsent = 0;
+    try { claps = Math.max(claps, (await send({type: "clap", post, n})).claps); }
+    catch { claps -= n; given -= n; }
+    showClaps();
+  };
+  clap.addEventListener("click", () => {
+    if (given >= 20) return;
+    given += 1; unsent += 1;
+    showClaps();
+    clap.setAttribute("aria-pressed", "true");
+    clap.classList.remove("is-clapped");
+    requestAnimationFrame(() => clap.classList.add("is-clapped"));
+    clearTimeout(timer);
+    timer = setTimeout(sendClaps, 900);
   });
-});
-
-document.querySelectorAll("[data-comments]").forEach(section => {
-  const key = `blog-comments-${section.dataset.post}`;
-  const form = section.querySelector(".comment-form");
-  const list = section.querySelector(".comment-list");
-  const total = section.querySelector(".comment-total");
-  const status = section.querySelector(".form-status");
-  const comments = readStoredJson(key, []);
+  // Someone who claps and leaves at once still counts
+  addEventListener("pagehide", () => {
+    if (unsent) { navigator.sendBeacon(ENDPOINT, JSON.stringify({type: "clap", post, n: unsent})); claps += unsent; unsent = 0; }
+  });
 
   const renderComment = comment => {
-    const item = document.createElement("li");
-    const heading = document.createElement("div");
-    const name = document.createElement("strong");
-    const time = document.createElement("time");
-    const message = document.createElement("p");
+    const item = document.createElement("li"), heading = document.createElement("div");
+    const name = document.createElement("strong"), time = document.createElement("time"), message = document.createElement("p");
     name.textContent = comment.name;
     time.dateTime = comment.date;
-    time.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(comment.date));
+    time.textContent = new Intl.DateTimeFormat(undefined, {dateStyle: "medium"}).format(new Date(comment.date));
     message.textContent = comment.message;
     heading.append(name, time);
     item.append(heading, message);
-    list.appendChild(item);
+    return item;
   };
+  fetch(`${ENDPOINT}?action=post&post=${encodeURIComponent(post)}`).then(r => r.json()).then(data => {
+    if (!data.ok) return;
+    claps += data.claps;
+    showClaps();
+    list.replaceChildren(...data.comments.map(renderComment));
+    community.querySelector(".comment-total").textContent = data.comments.length;
+  }).catch(() => {});
 
-  comments.forEach(renderComment);
-  total.textContent = comments.length;
-
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const comment = {
-      name: String(data.get("name")).trim(),
-      message: String(data.get("message")).trim(),
-      date: new Date().toISOString()
-    };
-    comments.push(comment);
-    localStorage.setItem(key, JSON.stringify(comments));
-    renderComment(comment);
-    total.textContent = comments.length;
-    form.reset();
-    status.textContent = "Saved in this browser only. Other visitors can’t see it yet.";
+    const data = new FormData(form), visible = data.get("visible") === "yes";
+    submit.disabled = true;
+    status.textContent = "One moment…";
+    try {
+      await send({type: "comment", post, visible, name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website")});
+      form.reset();
+      status.textContent = visible ? "Thank you. Your comment will appear once Yash approves it." : "Thank you. Your comment was sent privately to Yash.";
+    } catch {
+      status.textContent = "That didn’t work. Please try again later.";
+    }
+    submit.disabled = false;
   });
-});
+}
 
-// Sign-ups: the address is encrypted here, before it leaves the page. data-endpoint is the web address
-// of the script in tools/newsletter. While it is empty, the form opens an email to Yash instead.
+// Sign-ups: the address is encrypted here, before it leaves the page.
 const encryptAddress = async (address, publicKey) => {
   const bytes = Uint8Array.from(atob(publicKey), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey("spki", bytes, {name: "RSA-OAEP", hash: "SHA-256"}, false, ["encrypt"]);
@@ -82,21 +89,13 @@ document.querySelectorAll("[data-subscribe-form]").forEach(form => {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const address = input.value.trim(), endpoint = form.dataset.endpoint;
-    if (!endpoint) {
-      const subject = encodeURIComponent("Subscribe me to Yash Mandlecha's Blog");
-      const body = encodeURIComponent(`Please subscribe ${address} to new articles.`);
-      status.textContent = "Your email app is opening. Send the message to confirm.";
-      window.location.href = `mailto:mandlec1@msu.edu?subject=${subject}&body=${body}`;
-      return;
-    }
+    const address = input.value.trim();
     button.disabled = true;
     status.textContent = "One moment…";
     try {
-      const {key} = await (await fetch(`${endpoint}?action=key`)).json();
+      const {key} = await (await fetch(`${ENDPOINT}?action=key`)).json();
       const c = await encryptAddress(address.toLowerCase(), key);
-      const reply = await (await fetch(endpoint, {method: "POST", body: JSON.stringify({c, website: form.elements.website?.value ?? ""})})).json();
-      if (!reply.ok) throw new Error();
+      await send({c, website: form.elements.website?.value ?? ""});
       form.reset();
       status.textContent = "Thank you. You’re on the list.";
     } catch {

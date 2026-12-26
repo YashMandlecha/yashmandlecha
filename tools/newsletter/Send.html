@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Send a blog email</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blog</title>
 <style>
 :root{color-scheme:light;--ink:#10253a;--soft:#44596b;--line:#c3d3de;--field:#12324a;--accent:#b8432a}
 *{box-sizing:border-box}body{margin:0;background:#eaf1f5;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -9,8 +9,10 @@ textarea{min-height:150px;resize:vertical}button{font:600 16px system-ui,sans-se
 button.plain{background:none;color:var(--field)}button:disabled{opacity:.5;cursor:default}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .soft{color:var(--soft);font-size:15px}#status{min-height:1.6em;margin:18px 0 0;font-weight:600}#status.bad{color:var(--accent)}
 ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li button{min-height:44px;border:0;padding:0 8px}
+#talk{margin-bottom:48px}#notes li{display:block;padding:14px 0}#notes p{margin:4px 0 8px;white-space:pre-wrap}#notes .row{margin-top:0}#notes button{border:1px solid var(--field);padding:0 16px}
 [hidden]{display:none!important}
 </style></head><body><main>
+<section id="talk" hidden><h1>Comments</h1><ul id="notes"></ul></section>
 <h1>Send a blog email</h1>
 <form id="lock" hidden>
   <p id="lock-text"></p>
@@ -74,8 +76,23 @@ const fail = e => { say(e.message || 'Something went wrong.', true); busy(false)
 const busy = on => { ['send', 'test'].forEach(b => { $(b).disabled = on; }); if (!on) draw(); };
 const mail = () => ({subject: $('subject').value.trim(), url: $('url').value.trim(), message: $('message').value.trim()});
 
+const drawNotes = () => {
+  $('talk').hidden = !state.comments.length;
+  $('notes').replaceChildren(...[...state.comments].reverse().sort((a, b) => a.shown - b.shown).map(c => {
+    const li = document.createElement('li'), who = document.createElement('strong'), about = document.createElement('span'), p = document.createElement('p'), row = document.createElement('div');
+    who.textContent = c.name; about.className = 'soft'; about.textContent = ` ${new Date(c.date).toLocaleDateString()}, ${c.post}, ${c.shown ? 'on the page' : 'waiting for you'}`;
+    p.textContent = c.message; row.className = 'row';
+    const add = (label, show) => { const b = document.createElement('button'); b.textContent = label; if (!show) b.className = 'plain';
+      b.onclick = () => { if (!show && b.textContent === 'Delete') { b.textContent = 'Really delete?'; return; }
+        row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        server('setComment', c.id, show).then(all => { state.comments = all; drawNotes(); }, e => { drawNotes(); say(e.message, true); }); };
+      row.append(b); };
+    if (!c.shown) add('Approve', true);
+    add('Delete', false); li.append(who, about, p, row); return li;
+  }));
+};
 const start = async () => {
-  state = await server('getState');
+  state = await server('getState'); drawNotes();
   const isNew = !state.keys;
   $('lock-text').textContent = isNew ? 'First time here. Choose a long passphrase and keep it in your password manager. If you lose it, the list cannot be read again.' : '';
   $('again').hidden = !isNew; $('pass2').required = isNew; $('pass').minLength = isNew ? 12 : 0; $('lock-go').textContent = isNew ? 'Create' : 'Unlock';

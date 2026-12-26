@@ -1,7 +1,8 @@
-# Blog emails
+# Blog emails, claps and comments
 
 Visitors sign up on the blog. Their browser encrypts the address, and a Google script saves the encrypted line in a
 **private** GitHub repository. To send, Yash opens a private page, types a passphrase and presses Send. Mail leaves from Yash's Gmail.
+The same script counts claps and receives comments.
 
 ## Set up once (about 10 minutes)
 1. **Repository:** a private GitHub repository named `blog-subscribers`, with a README so it is not empty.
@@ -14,7 +15,7 @@ Visitors sign up on the blog. Their browser encrypts the address, and a Google s
    Copy the web address ending in `/exec`. It is public and only accepts sign-ups.
 5. **Your sending page:** Deploy > Test deployments. Bookmark the address ending in `/dev`. Only the script's owner can open it.
    Open it and choose a passphrase. Keep it in a password manager: **without it the list cannot be read.**
-6. **Website:** put the `/exec` address in `data-endpoint=""` in `blog.html`, then publish.
+6. **Website:** put the `/exec` address in `ENDPOINT` at the top of the claps section in `assets/blog.js`, raise the `?v=` number, then publish.
 7. Sign up with your own address and press "Send me a test".
 
 ## Send an email
@@ -23,8 +24,14 @@ message are filled in from it. Send a test, then press Send and confirm.
 - A personal Gmail account can send to about 100 people a day this way. If more are waiting, open the page the next day and press Send again. Nobody gets the same article twice.
 - When someone replies "unsubscribe", press Remove beside their address.
 
+## Claps and comments
+- Claps: one total per article, kept in the script property `CLAPS`. A visitor can add up to 20 per page visit.
+- Private comments are only emailed to Yash. Reply to the email to answer the writer.
+- Public comments are emailed too, and wait in `comments.json` in the private repository. Open the `/dev` page and press Approve or Delete; no passphrase needed. The writer's email address is never stored there.
+- A new article works by itself if its file is `blog-NAME.html` and its `article-community` section has `data-post="NAME"`.
+
 ## Good to know
 - Removed addresses stay in the repository's history, encrypted.
 - Anyone can type someone else's address into the form; there is no confirmation email. The form takes at most 30 sign-ups an hour.
-- After changing `Code.gs`: Deploy > Manage deployments > Edit > New version. The `/exec` address stays the same.
+- After changing `Code.gs` or `Send.html`: Deploy > Manage deployments > Edit > New version. The `/exec` address stays the same.
 - The token expires. When sign-ups stop working, make a new one and replace `GITHUB_TOKEN`.

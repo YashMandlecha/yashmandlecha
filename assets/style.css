@@ -180,6 +180,10 @@ input[type=email],input:not([type]),textarea{width:100%;min-height:46px;padding:
 .comment-form button,.subscribe-form button,.clap-btn{min-height:46px;padding:0 20px;background:var(--field);color:#fff;border:0;border-radius:4px;font:600 16px var(--sans);cursor:pointer}
 .clap-btn{display:inline-flex;align-items:center;gap:8px}
 .comment-form-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:16px}
+.comment-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.comment-form fieldset label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400;cursor:pointer}
+.comment-form input[type=radio]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--link)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .comment-list{list-style:none;padding:0}
 .comment-list li{padding:20px 0;border-bottom:1px solid var(--line)}
 .comment-list li>div{display:flex;justify-content:space-between}
