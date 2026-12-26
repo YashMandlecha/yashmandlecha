@@ -66,7 +66,7 @@ if (community) {
     try {
       await send({type: "comment", post, visible, name: data.get("name"), email: data.get("email"), message: data.get("message"), website: data.get("website")});
       form.reset();
-      status.textContent = visible ? "Thank you. Your comment will appear once Yash approves it." : "Thank you. Your comment was sent privately to Yash.";
+      status.textContent = visible ? "Thank you. Your comment will appear after a short review." : "Thank you. Your comment was sent privately.";
     } catch {
       status.textContent = "That didn’t work. Please try again later.";
     }
