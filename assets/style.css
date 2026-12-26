@@ -193,7 +193,7 @@ input[type=email],input:not([type]),textarea{width:100%;min-height:46px;padding:
 /* Footer */
 .foot{background:var(--field);color:#fff;padding:clamp(40px,6vw,68px) var(--gutter) 28px}
 .foot a{color:#fff}
-.foot h2{margin-bottom:12px}
+.foot h2{font-style:italic;font-weight:500;margin-bottom:12px}
 .foot ul{display:flex;flex-wrap:wrap;gap:8px 28px;list-style:none;padding:0;margin:24px 0 40px}
 .foot small{font-size:15px;opacity:.85}
 

@@ -69,7 +69,7 @@ To swap one in, change the `url()` in `style.css`.
 - The menu says "Curriculum vitae", not "CV"; no CV link among the home page buttons.
 - Short personal statements use `class="aside"` (serif italic): page introductions.
 - Say "article", not "essay".
-- No jump links under the Research heading. The footer says only "Get in touch" above the links, and the home page has no "Recent news" or "I also paint / And write" section (Yash's choice).
+- No jump links under the Research heading. The footer says only "Get in touch", in italics, above the links, and the home page has no "Recent news" or "I also paint / And write" section (Yash's choice).
 - No advisor on the home page. Logos sit beside link names, not instead of them.
 
 ## Hosting
