@@ -17,7 +17,7 @@
 <script>if(location.hostname.endsWith("yashmandlecha.com")&&location.pathname.endsWith(".html"))history.replaceState(null,"",location.pathname.replace(/(index)?\.html$/,"")+location.search+location.hash)</script>
 <script>{const h=new Date().getHours();if(h<6||h>=18)document.documentElement.dataset.theme="midnight"}</script>
 <script>{const m=document.createElement("meta");m.name="theme-color";m.content=document.documentElement.dataset.theme?"#0f1a2b":"#eaf1f5";document.head.append(m)}</script>
-<link rel="stylesheet" href="assets/style.css?v=54">
+<link rel="stylesheet" href="assets/style.css?v=56">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -65,7 +65,7 @@
     <p class="uses">Monte Carlo simulations, Hamiltonian methods, C++, Python, Mathematica, HPC</p>
 
   </div>
-  <figure class="viz"><canvas id="fig-hd" role="img" aria-label="Response of a field to a point source: an infinite spike in the ordinary theory becomes a smooth summit with the higher-derivative term. Below, the particle and ghost masses, which merge and turn complex as M falls"></canvas><div class="control"><label for="hd-m">Scale M</label><input id="hd-m" type="range" min="1" max="5.5" step="0.1" value="4"><output id="hd-out" for="hd-m"></output></div></figure>
+  <figure class="viz"><canvas id="fig-hd" role="img" aria-label="Response of a field to a point source: an infinite spike without higher derivatives becomes a smooth summit with them. Below, the particle and ghost masses, which merge into a Lee–Wick pair as the higher derivatives get stronger"></canvas><div class="control"><label for="hd-m">Higher derivatives</label><input id="hd-m" type="range" min="1" max="5.5" step="0.1" value="2.5"><output id="hd-out" for="hd-m"></output></div></figure>
 </article>
 <article class="proj" id="machine-learning">
   <div>
@@ -76,7 +76,7 @@
     <p class="uses">TensorFlow, Keras, convolutional networks, transfer learning</p>
 
   </div>
-  <figure class="viz"><canvas id="fig-models" role="img" aria-label="Live simulations of the Ising, three-state Potts, six-state clock and phi-four models side by side, above curves showing how the order in each falls with temperature"></canvas><div class="control"><label for="models-t">Temperature</label><input id="models-t" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="models-out" for="models-t"></output></div></figure>
+  <figure class="viz"><canvas id="fig-models" role="img" aria-label="Live simulations of the Ising, three-state Potts, six-state clock and phi-four models. Each is mostly one colour below its transition temperature and turns to noise above it"></canvas><div class="control"><label for="models-t">Temperature</label><input id="models-t" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="models-out" for="models-t"></output></div></figure>
 </article>
 <article class="proj" id="casimir">
   <div>
@@ -84,10 +84,11 @@
     <h3>The Casimir effect for lattice fermions</h3>
     <p>Two walls change the energy of the vacuum between them. For fermions on a lattice, earlier work suggested the answer depended on how you discretized them, which would break universality.</p>
     <p>With MIT bag walls, naive, Wilson and overlap fermions all reach the known continuum result as the lattice spacing goes to zero. The apparent violation for naive fermions goes away when the continuum limit is taken properly.</p>
+    <p>I am continuing this work with collaborators.</p>
     <p class="uses">Lattice fermions, numerical analysis</p>
     <p class="refs"><a href="https://doi.org/10.1016/j.physletb.2022.137558">Physics Letters B</a><a href="https://arxiv.org/abs/2603.28789">Thesis on arXiv</a></p>
   </div>
-  <figure class="viz"><canvas id="fig-cas" role="img" aria-label="Waves between two walls take only certain shapes, and arrows push the walls together"></canvas><div class="control"><label for="cas-l">Distance L</label><input id="cas-l" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="cas-out" for="cas-l"></output></div></figure>
+  <figure class="viz"><canvas id="fig-cas" role="img" aria-label="Waves between two walls take only certain shapes, and arrows push the walls together. The energy of the vacuum falls as the walls get closer"></canvas><div class="control"><label for="cas-l">Distance</label><input id="cas-l" type="range" min="0.5" max="1.6" step="0.01" value="1"><output id="cas-out" for="cas-l"></output></div></figure>
 </article>
 <p class="note">Figures are interactive illustrations, not research results.</p>
 <section class="proj" style="display:block" id="publications">
@@ -102,7 +103,7 @@
 <section class="proj" style="display:block" id="talks">
   <h2 style="margin-bottom:24px">Talks</h2>
   <ul class="pubs">
-    <li><span class="when">May 2026</span><div><strong>Standard Model parameters and observables from gradient flow</strong>Higgs Centre for Theoretical Physics, Edinburgh. <a href="https://indico.ph.ed.ac.uk/event/393/contributions/4260/">Slides</a></div></li>
+    <li><span class="when">May 2026</span><div><strong>Standard Model parameters and observables from gradient flow</strong>Higgs Centre for Theoretical Physics, Edinburgh. <a href="https://indico.ph.ed.ac.uk/event/393/">Event</a></div></li>
     <li><span class="when">2025</span><div><strong>42nd International Symposium on Lattice Field Theory (Lattice 2025)</strong>TIFR, Mumbai.</div></li>
   </ul>
 </section>
@@ -119,8 +120,8 @@
   </ul>
   <small>© 2026 Yash Mandlecha.</small>
 </div></footer>
-<script src="assets/analytics.js?v=54"></script>
-<script src="assets/flow.js?v=54"></script>
-<script src="assets/figures.js?v=54"></script>
+<script src="assets/analytics.js?v=56"></script>
+<script src="assets/flow.js?v=56"></script>
+<script src="assets/figures.js?v=56"></script>
 </body>
 </html>

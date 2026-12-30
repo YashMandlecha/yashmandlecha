@@ -149,6 +149,7 @@ figure+figure{margin-top:26px}
 /* Art */
 .gallery{columns:3;column-gap:28px;max-width:1180px;margin-inline:auto;padding-bottom:clamp(48px,7vw,88px)}
 .gallery figure{break-inside:avoid;margin-bottom:34px}
+.gallery .col{break-before:column;margin-top:0}   /* these start the second and third columns */
 .gallery img{width:100%;height:auto;background:var(--tint)}
 .gallery strong{display:block;color:var(--ink);font:600 1.35rem/1.2 var(--serif)}
 .sign{height:48px;width:auto;margin-bottom:20px}
@@ -207,6 +208,7 @@ input[type=email],input:not([type]),textarea{width:100%;min-height:46px;padding:
   .plist a>img{grid-row:1/4}
   .plist a>:not(img){grid-column:2}
   .gallery{columns:2;column-gap:16px}
+  .gallery .col{break-before:auto;margin-top:26px}
 }
 @media(max-width:620px){
   body{font-size:16px}

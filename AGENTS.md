@@ -82,8 +82,8 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 - Subscribe: sign-ups are encrypted in the browser and saved by a Google script in the private repository `blog-subscribers`; Yash sends mail from a private page. Code and instructions: `tools/newsletter/`. Never commit the GitHub token or the passphrase.
 - `art15` has no title.
 - The blog shows one essay for now, by Yash's choice.
-- Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). The order curves in `figures.js` were measured with the same code on a 96x96 lattice. Remake `thumb-machine-learning.webp` after changing it.
-- Higher-derivative figure: the free two-dimensional propagator, particle minus ghost, against the ordinary theory. `green()` was checked against direct Fourier integration. After changing the figure, remake `thumb-higher-derivative*.webp`.
+- Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). Remake `thumb-machine-learning.webp` after changing it.
+- Higher-derivative figure: the free two-dimensional propagator, particle minus ghost, against the ordinary theory. The slider is the strength of the higher derivatives (it lowers M from 5.5 m to m). Labels use the same words as the project text. `green()` was checked against direct Fourier integration. After changing the figure, remake `thumb-higher-derivative*.webp`.
 
 ## Log
 - **2026-12-24:** Redesign. Added the Fermilab moments project, two 2026 arXiv entries, the Edinburgh talk, SPARC fellowship, workshops, outreach and per-project skills. Restored artwork titles from the 2025 site. Images served went from about 45 MB to 1.6 MB. Yash's uncommitted edits from before this work are in `git stash` on the original machine.
