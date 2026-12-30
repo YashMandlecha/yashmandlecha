@@ -12,7 +12,7 @@ Open http://127.0.0.1:8765. Links between pages need this server; they do not wo
 | File | What it holds |
 |---|---|
 | `index.html` | Introduction over a faint mountain photo, project list, a strip of artwork |
-| `research.html` | One `<article class="proj">` per project, then publications and talks |
+| `research.html` | One `<article class="proj">` per project, then publications. The Talks section is commented out for now (Yash's choice); talks are on the CV |
 | `cv.html` | Full CV, with `@media print` rules |
 | `blog.html`, `blog-not-all-classrooms.html` | Blog index and one essay |
 | `art.html` | Gallery |
