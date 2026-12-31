@@ -80,7 +80,7 @@ GitHub Pages, from `main`, folder `/`, domain in `CNAME`. Pushing to `main` publ
 ## Known gaps
 - Comments and claps go to the same Google script as sign-ups (`tools/newsletter/`). Public comments are checked for abuse by OpenAI's free moderation service if the script has an `OPENAI_API_KEY`, and otherwise wait for Yash; private ones are only emailed. The script on Google must be updated by hand when `Code.gs` or `Send.html` changes.
 - Subscribe: sign-ups are encrypted in the browser and saved by a Google script in the private repository `blog-subscribers`; Yash sends mail from a private page. Code and instructions: `tools/newsletter/`. Never commit the GitHub token or the passphrase.
-- `art15` has no title.
+- `art15` has no title, so it is not shown in the gallery (Yash's choice). The file is kept.
 - The blog shows one essay for now, by Yash's choice.
 - Phase-transition figure: checked against Onsager (Ising order), the critical Binder ratio, and single-site Metropolis energies (clock, phi^4). Remake `thumb-machine-learning.webp` after changing it.
 - Higher-derivative figure: the free two-dimensional propagator, particle minus ghost, against the ordinary theory. The slider is the strength of the higher derivatives (it lowers M from 5.5 m to m). Labels use the same words as the project text. `green()` was checked against direct Fourier integration. After changing the figure, remake `thumb-higher-derivative*.webp`.
